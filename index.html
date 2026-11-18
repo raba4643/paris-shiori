@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>フランス・パリ 修学旅行のしおり</title>
+    
+    <!-- PWA化用の設定 -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- ▼ iOS (iPhone/iPad) 専用設定 ▼ -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="パリしおり">
+
+    <!-- ▼ Android / PC 専用設定 ▼ -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e293b">
+
+    <!-- ▼ アプリアイコンの完全指定 ▼ -->
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <style>
+        :root {
+            --primary-color: #1e293b;
+            --accent-color: #2563eb;
+            --danger-color: #dc2626;
+            --success-color: #16a34a;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* ヘッダー改修（パターンA） */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            padding-top: calc(1rem + env(safe-area-inset-top));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-left {
+            flex: 1;
+        }
+        .header-left h1 {
+            margin: 0;
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+        }
+        .header-left p {
+            margin: 2px 0 0 0;
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+        .header-right {
+            margin-left: 10px;
+        }
+        .clock-widget {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-align: right;
+            border: 1px solid rgba(255,255,255,0.2);
+            min-width: 90px;
+        }
+        .clock-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+        .clock-row:last-child {
+            margin-bottom: 0;
+        }
+        .clock-temp {
+            color: #fde047;
+            margin-left: 4px;
+        }
+
+        #sw-status {
+            margin: 4px 0 0 0;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #fdba74;
+        }
+        #sw-status.ok {
+            color: #86efac;
+        }
+
+        #offline-banner {
+            display: none;
+            background-color: #ea580c;
+            color: white;
+            text-align: center;
+            padding: 7px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 1001;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding-top: calc(7px + env(safe-area-inset-top));
+        }
+
+        .toast-notification {
+            position: fixed;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 400px;
+            background-color: #ffffff;
+            border-left: 5px solid var(--accent-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            z-index: 9999;
+            transition: top 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-sizing: border-box;
+        }
+        .toast-notification.show {
+            top: calc(15px + env(safe-area-inset-top));
+        }
+        .toast-icon { font-size: 1.5rem; margin-right: 12px; }
+        .toast-content { overflow: hidden; flex-grow: 1; }
+        .toast-title { font-size: 0.8rem; color: var(--accent-color); font-weight: bold; margin-bottom: 2px; }
+        .toast-text { font-size: 0.9rem; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .page-content {
+            display: none;
+            padding: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+            margin-bottom: calc(90px + env(safe-area-inset-bottom));
+        }
+        .page-content.active { display: block; }
+        
+        /* 共通コンポーネント */
+        .announcement-box {
+            background-color: #fefce8; border-left: 4px solid #ca8a04;
+            padding: 12px; margin-bottom: 15px; border-radius: 6px; color: #713f12;
+        }
+        .announcement-item { border-bottom: 1px dotted #ca8a04; padding-bottom: 8px; margin-bottom: 8px; }
+        .announcement-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        .selector-container {
+            background-color: #ffffff; padding: 14px; margin-bottom: 15px; border-radius: 8px;
+            border-left: 4px solid var(--accent-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .selector-container h3 { margin: 0 0 10px 0; font-size: 0.92rem; color: var(--primary-color); }
+        .select-group { display: flex; flex-direction: column; gap: 8px; }
+        .select-group label { font-size: 0.8rem; font-weight: bold; color: #64748b; }
+        select, input[type="text"], input[type="number"], input[type="password"], input[type="email"], textarea {
+            width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--border-color);
+            font-size: 16px; background-color: #fff; box-sizing: border-box; outline: none;
+        }
+        select:focus, input:focus, textarea:focus { border-color: var(--accent-color); box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+
+        .day-nav {
+            display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none;
+        }
+        .day-nav::-webkit-scrollbar { display: none; }
+        .day-tab-btn {
+            flex: 0 0 auto; padding: 8px 14px; border: 1px solid #cbd5e1; background-color: #ffffff;
+            color: #334155; border-radius: 20px; font-size: 0.85rem; font-weight: bold; cursor: pointer; transition: all 0.2s;
+        }
+        .day-tab-btn.active {
+            background-color: var(--accent-color); color: #ffffff; border-color: var(--accent-color);
+            box-shadow: 0 2px 5px rgba(37,99,235,0.3);
+        }
+
+        .day-card {
+            background: var(--card-bg); border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            margin-bottom: 16px; overflow: hidden; display: none;
+        }
+        .day-card.active-day { display: block; }
+        .card-static { display: block !important; }
+        .day-header {
+            background-color: var(--primary-color); color: white; padding: 10px 14px;
+            font-weight: bold; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        .day-header.danger-header { background-color: var(--danger-color); }
+        .day-body { padding: 14px; }
+        .timeline { list-style: none; padding: 0; margin: 0; }
+        .timeline-item { display: flex; margin-bottom: 16px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 12px; }
+        .timeline-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .time { min-width: 68px; font-weight: bold; color: var(--accent-color); font-size: 0.95rem; }
+        .content { flex-grow: 1; font-size: 0.92rem; }
+        
+        .info-box {
+            background-color: #f8fafc; border-radius: 6px; padding: 10px 12px; margin-top: 8px;
+            font-size: 0.85rem; border-left: 3px solid #94a3b8;
+        }
+        .info-title { font-weight: bold; color: #0f172a; margin-bottom: 3px; }
+        .map-link { display: inline-block; margin-top: 5px; color: var(--accent-color); text-decoration: none; font-size: 0.8rem; font-weight: bold; }
+        .map-link::before { content: "📍 "; }
+        .place-info { margin-top: 8px; }
+        .place-description { font-size: 0.82rem; color: #475569; line-height: 1.55; }
+        .fx-status { font-size: 0.74rem; line-height: 1.5; color: #475569; margin-top: 5px; }
+        .fx-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+        .fx-actions button { font-size: 0.76rem; padding: 7px 10px; }
+        .fx-note { font-size: 0.72rem; line-height: 1.45; color: #64748b; margin-top: 7px; }
+
+        /* ガイド（アコーディオン）関連 */
+        .guide-filters {
+            display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none;
+        }
+        .guide-filters::-webkit-scrollbar { display: none; }
+        .guide-filter-btn {
+            flex: 0 0 auto; padding: 6px 12px; border: none; background-color: #e2e8f0;
+            color: #334155; border-radius: 6px; font-size: 0.8rem; font-weight: bold; cursor: pointer;
+        }
+        .guide-filter-btn.active { background-color: var(--primary-color); color: #ffffff; }
+
+        details.guide-card {
+            background: #fff; border: 1px solid var(--border-color); border-radius: 8px;
+            margin-bottom: 10px; overflow: hidden;
+        }
+        details.guide-card summary {
+            padding: 12px; cursor: pointer; list-style: none; display: block;
+            background-color: #f8fafc; transition: background-color 0.2s;
+        }
+        details.guide-card summary::-webkit-details-marker { display: none; }
+        details.guide-card summary:active { background-color: #e2e8f0; }
+        .guide-summary-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+        }
+        .guide-title { font-size: 0.95rem; font-weight: bold; color: var(--primary-color); }
+        .guide-price { font-size: 0.75rem; font-weight: bold; color: var(--accent-color); background:#eff6ff; padding:2px 6px; border-radius:4px; }
+        .guide-badges { font-size: 0.75rem; color: #64748b; }
+        .badge { display: inline-block; background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-right: 4px; border: 1px solid #cbd5e1; }
+        .stars { color: #eab308; font-weight: bold; margin-left: 4px; }
+        .guide-details {
+            padding: 12px; border-top: 1px dashed var(--border-color); font-size: 0.85rem; line-height: 1.5;
+        }
+
+        /* 天気・日没テーブル */
+        .sun-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: center; margin-bottom: 12px; }
+        .sun-table th { background-color: #e2e8f0; padding: 6px; border: 1px solid #cbd5e1; color: var(--primary-color); }
+        .sun-table td { padding: 6px; border: 1px solid #cbd5e1; }
+        .sun-alert { background-color: #fef2f2; border-left: 4px solid var(--danger-color); padding: 10px; font-size: 0.85rem; color: #991b1b; font-weight: bold; border-radius: 6px;}
+
+        /* メモ・収支帳関連 */
+        .checklist-group { display: flex; gap: 8px; margin-bottom: 12px; }
+        .btn-add { background-color: var(--accent-color); color: white; border: none; border-radius: 6px; padding: 9px 15px; cursor: pointer; font-weight: bold; font-size: 0.85rem; white-space: nowrap; }
+        .todo-list { list-style: none; padding: 0; margin: 0; }
+        .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 4px; border-bottom: 1px solid #f1f5f9; font-size: 0.92rem; }
+        .todo-item label { display: flex; align-items: center; gap: 10px; flex-grow: 1; cursor: pointer; word-break: break-all; }
+        .todo-item input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
+        .todo-item.checked span { text-decoration: line-through; color: #94a3b8; }
+        .item-del-btn { background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; padding: 10px 15px; margin-right: -10px; touch-action: manipulation; }
+        .memo-textarea { width: 100%; height: 140px; resize: vertical; }
+        
+        .calc-summary { display: flex; justify-content: space-between; background-color: #f0fdf4; padding: 12px 10px; border-radius: 6px; margin-bottom: 12px; font-size: 0.8rem; border-left: 4px solid var(--success-color); }
+        .calc-summary div { text-align: center; flex: 1; }
+        .calc-summary div span { display: block; font-size: 1.05rem; font-weight: bold; color: var(--success-color); }
+        .calc-summary div span.minus { color: var(--danger-color); }
+        .expense-form { display: grid; grid-template-columns: 2fr 1.2fr auto; gap: 8px; margin-bottom: 12px; }
+        .expense-list { list-style: none; padding: 0; margin: 0; max-height: 200px; overflow-y: auto; border-top: 1px solid #e2e8f0; }
+        .expense-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; }
+        .expense-del-btn { background-color: #fee2e2; color: var(--danger-color); border: none; border-radius: 4px; padding: 5px 10px; font-size: 0.75rem; font-weight: bold; }
+
+        /* 緊急関連 */
+        .emergency-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .emergency-call-btn {
+            background-color: #fff; border: 2px solid var(--danger-color); border-radius: 8px; padding: 10px;
+            text-align: center; text-decoration: none; color: var(--danger-color); font-weight: bold;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .emergency-call-btn span.num { font-size: 1.25rem; display: block; }
+        .step-list { padding-left: 20px; margin: 8px 0 0 0; font-size: 0.85rem; }
+        .step-list li { margin-bottom: 6px; }
+
+        /* フランス語・モーダル */
+        .phrase-category-title { font-size: 0.9rem; font-weight: bold; margin: 15px 0 6px 0; color: var(--primary-color); border-bottom: 2px solid #e2e8f0; padding-bottom: 3px; }
+        .phrase-list { display: flex; flex-direction: column; gap: 6px; }
+        .phrase-row { background-color: #fff; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+        .phrase-ja { font-size: 0.75rem; color: #64748b; }
+        .phrase-fr { font-size: 0.95rem; font-weight: bold; color: var(--primary-color); }
+        .phrase-kana { font-size: 0.8rem; color: var(--accent-color); }
+        
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.75); z-index: 2000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; touch-action: none; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background-color: white; padding: 30px 20px; border-radius: 12px; width: 100%; max-width: 420px; text-align: center; position: relative; }
+        .modal-close-btn { position: absolute; top: 8px; right: 12px; font-size: 1.8rem; border: none; background: none; color: #94a3b8; }
+        .modal-fr { font-size: 1.7rem; font-weight: bold; color: var(--primary-color); margin: 20px 0; }
+        .modal-kana { font-size: 1.05rem; color: var(--accent-color); margin-bottom: 10px; }
+        .modal-ja { font-size: 0.95rem; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 15px; }
+
+        /* 教員エリア */
+        .teacher-area { background-color: #f8fafc; border: 2px dashed #94a3b8; padding: 15px; border-radius: 8px; margin-top: 25px; }
+        .admin-only { display: none; }
+        
+        /* ナビゲーションバー (全5タブ) */
+        .tab-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%; background-color: var(--primary-color);
+            display: flex; justify-content: space-around; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000; transition: transform 0.2s ease;
+        }
+        .tab-btn {
+            background: none; border: none; color: rgba(255, 255, 255, 0.65); font-size: 0.68rem; font-weight: bold;
+            cursor: pointer; flex: 1; text-align: center; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom));
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .tab-btn.active { color: white; border-top: 3px solid var(--accent-color); background-color: rgba(255, 255, 255, 0.05); }
+        .tab-icon { font-size: 1.15rem; margin-bottom: 2px; }
+
+        /* その他ユーティリティ */
+        .cond-item { display: none; }
+        .show { display: flex !important; }
+        .show-block { display: block !important; }
+        body.kb-open .tab-bar { display: none !important; }
+        body.kb-open .page-content { margin-bottom: 20px !important; }
+        .need-warn { background-color: #fef2f2; border-left: 4px solid var(--danger-color); color: #991b1b; padding: 10px 12px; margin-bottom: 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; }
+    
+        .weather-refresh-btn {
+            display: inline-block;
+            margin: 10px auto 0;
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent-color);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .weather-refresh-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .weather-refresh-status {
+            margin-top: 7px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.76rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="offline-banner">⚠️ オフライン（連絡事項等の更新停止中。しおり・メモは利用可）</div>
+
+    <div id="new-msg-toast" class="toast-notification">
+        <div class="toast-icon">🔔</div>
+        <div class="toast-content">
+            <div class="toast-title">新しい連絡事項</div>
+            <div id="toast-text" class="toast-text"></div>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-left">
+            <h1>パリ修学旅行しおり</h1>
+            <p>2026/12/4 〜 12/9</p>
+            <p id="sw-status">⏳ オフライン準備中…</p>
+        </div>
+        <div class="header-right">
+            <div class="clock-widget">
+                <div class="clock-row">
+                    <span>🇫🇷</span>
+                    <span id="time-paris">--:--</span>
+                    <span class="clock-temp" id="temp-paris">--℃</span>
+                </div>
+                <div class="clock-row" style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.2);">
+                    <span>🇯🇵</span>
+                    <span id="time-tokyo">--:--</span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ① 旅程ページ -->
+    <div id="page-itinerary" class="page-content active">
+        
+        <div class="announcement-box">
+            <h3 style="margin: 0 0 6px 0; font-size: 0.95rem; display: flex; align-items: center; gap: 5px;">
+                <span>📢</span> 教員からの連絡事項
+            </h3>
+            <div id="announcement-list">
+                <p style="font-size: 0.85rem; margin: 0;">連絡を確認しています…</p>
+            </div>
+        </div>
+
+        <div class="selector-container">
+            <h3>⚙️ 参加コース（自動保存）</h3>
+            <div id="course-warning" class="need-warn" style="display:none;"></div>
+            <div class="select-group">
+                <div>
+                    <label for="select-gender">■ 性別（フライト）</label>
+                    <select id="select-gender" onchange="window.onCourseChange()">
+                        <option value="" disabled selected>── 選択してください ──</option>
+                        <option value="boys">男子 (ANA)</option>
+                        <option value="girls">女子 (JAL)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="select-day2">■ 2日目（選択オプショナル）</label>
+                    <select id="select-day2" onchange="window.onCourseChange()">
+                        <option value="" disabled selected>── 選択してください ──</option>
+                        <option value="msm">① モンサンミッシェル観光</option>
+                        <option value="versailles">② ヴェルサイユ宮殿＋モンマルトルの丘</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="select-day3">■ 3日目（午後コース）</label>
+                    <select id="select-day3" onchange="window.onCourseChange()">
+                        <option value="" disabled selected>── 選択してください ──</option>
+                        <option value="opera">① オペラ座＆ラファイエット</option>
+                        <option value="notredame">② ノートルダム＆マレ地区</option>
+                        <option value="sainte">③ サントシャペル＆ポン・ヌフ</option>
+                        <option value="tuileries">④ チュイルリー公園（Xmasマーケット）</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="select-day4">■ 4日目（選択オプショナル）</label>
+                    <select id="select-day4" onchange="window.onCourseChange()">
+                        <option value="" disabled selected>── 選択してください ──</option>
+                        <option value="disney">①② パリディズニー（1・2号車）</option>
+                        <option value="chambord">③ シャンボール城（3号車）</option>
+                        <option value="seine">④ セーヌ川ランチクルーズ＋ノートルダム・マレ地区（4号車）</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-nav">
+            <button class="day-tab-btn active" onclick="window.switchDay(1)">1日目(12/4)</button>
+            <button class="day-tab-btn" onclick="window.switchDay(2)">2日目(12/5)</button>
+            <button class="day-tab-btn" onclick="window.switchDay(3)">3日目(12/6)</button>
+            <button class="day-tab-btn" onclick="window.switchDay(4)">4日目(12/7)</button>
+            <button class="day-tab-btn" onclick="window.switchDay(5)">5日目(12/8)</button>
+            <button class="day-tab-btn" onclick="window.switchDay(6)">6日目(12/9)</button>
+        </div>
+
+        <!-- 1日目 -->
+        <div class="day-card active-day" id="day-card-1">
+            <div class="day-header"><span>1日目：12/4 (金)</span><span>移動日</span></div>
+            <div class="day-body">
+                <div class="need-warn" data-need="gender" style="display:none;">⚠️ 性別未選択のためフライト情報が非表示です。</div>
+                <ul class="timeline">
+                    <li class="timeline-item cond-item boys-flight"><span class="time">07:00</span><div class="content">羽田空港集合 (ANA)</div></li>
+                    <li class="timeline-item cond-item boys-flight"><span class="time">09:45</span><div class="content">羽田空港出発 (ANA215便)</div></li>
+                    <li class="timeline-item cond-item girls-flight"><span class="time">06:30</span><div class="content">羽田空港集合 (JAL)</div></li>
+                    <li class="timeline-item cond-item girls-flight"><span class="time">08:25</span><div class="content">羽田空港出発 (JL045便)</div></li>
+                    <li class="timeline-item cond-item boys-flight"><span class="time">16:25</span><div class="content">シャルル・ド・ゴール空港到着（バス2台）</div></li>
+                    <li class="timeline-item cond-item girls-flight"><span class="time">14:55</span><div class="content">シャルル・ド・ゴール空港到着（バス3台）</div></li>
+                    <li class="timeline-item"><span class="time">夜</span>
+                        <div class="content">
+                            パリ市内ホテル到着、夕食BOX配布
+                            <div class="info-box"><div class="info-title">ホテル：MERCURE LA DEFENSE</div><a href="https://maps.google.com/?q=MERCURE+LA+DEFENSE" class="map-link">Google Map</a></div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2日目 -->
+        <div class="day-card" id="day-card-2">
+            <div class="day-header"><span>2日目：12/5 (土)</span><span>選択オプショナル</span></div>
+            <div class="day-body">
+                <div class="need-warn" data-need="day2" style="display:none;">⚠️ 2日目のコースが未選択です。</div>
+                <ul class="timeline cond-item day2-msm">
+                    <li class="timeline-item"><span class="time">06:00</span><div class="content">ホテル出発（朝食BOXを配布、バス車内で朝食）</div></li>
+                    <li class="timeline-item"><span class="time">12:30</span><div class="content">モンサンミッシェル周辺ランチ</div></li>
+                    <li class="timeline-item"><span class="time">13:30</span><div class="content">モンサンミッシェル観光<div class="info-box"><a href="https://maps.google.com/?q=Mont+Saint-Michel" class="map-link">Google Map</a></div></div></li>
+                    <li class="timeline-item"><span class="time">16:30</span><div class="content">現地出発</div></li>
+                    <li class="timeline-item"><span class="time">22:00</span><div class="content">ホテル着（夕食BOX）</div></li>
+                </ul>
+                <ul class="timeline cond-item day2-versailles">
+                    <li class="timeline-item"><span class="time">06:30</span><div class="content">朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item"><span class="time">09:00</span><div class="content">ホテル出発</div></li>
+                    <li class="timeline-item"><span class="time">10:00</span><div class="content">ヴェルサイユ宮殿入場<div class="info-box"><a href="https://maps.google.com/?q=Chateau+de+Versailles" class="map-link">Google Map</a></div></div></li>
+                    <li class="timeline-item"><span class="time">13:00</span><div class="content">パリ市内にて昼食</div></li>
+                    <li class="timeline-item"><span class="time">14:30</span><div class="content">モンマルトルの丘散策<div class="info-box"><a href="https://maps.google.com/?q=Montmartre" class="map-link">Google Map</a></div></div></li>
+                    <li class="timeline-item"><span class="time">18:00</span><div class="content">ショッピングモール各自夕食</div></li>
+                    <li class="timeline-item"><span class="time">21:00</span><div class="content">ホテル着</div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3日目 -->
+        <div class="day-card" id="day-card-3">
+            <div class="day-header"><span>3日目：12/6 (日)</span><span>ルーブル＆市内観光</span></div>
+            <div class="day-body">
+                <div class="need-warn" data-need="day3" style="display:none;">⚠️ 3日目のコースが未選択です。</div>
+                <ul class="timeline cond-item day3-opera">
+                    <li class="timeline-item"><span class="time">06:30</span><div class="content">朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item"><span class="time">08:00</span><div class="content">ホテル発</div></li>
+                    <li class="timeline-item"><span class="time">09:30</span><div class="content">ルーブル美術館入場</div></li>
+                    <li class="timeline-item"><span class="time">12:15</span><div class="content">昼食（ENZA & FAMIGLIA）</div></li>
+                    <li class="timeline-item"><span class="time">14:00</span><div class="content">オペラ座（外観見学）</div></li>
+                    <li class="timeline-item"><span class="time">14:35</span><div class="content">ギャラリーラファイエット自由行動</div></li>
+                    <li class="timeline-item"><span class="time">18:00</span><div class="content">夕食</div></li>
+                    <li class="timeline-item"><span class="time">20:00</span><div class="content">エッフェル塔（シャンパンフラッシュ）</div></li>
+                    <li class="timeline-item"><span class="time">21:00</span><div class="content">ホテル着</div></li>
+                </ul>
+                <ul class="timeline cond-item day3-notredame">
+                    <li class="timeline-item"><span class="time">06:30</span><div class="content">朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item"><span class="time">08:00</span><div class="content">ホテル発</div></li>
+                    <li class="timeline-item"><span class="time">09:45</span><div class="content">ルーブル美術館入場</div></li>
+                    <li class="timeline-item"><span class="time">12:30</span><div class="content">昼食（ENZA & FAMIGLIA）</div></li>
+                    <li class="timeline-item"><span class="time">14:00</span><div class="content">ノートルダム外観見学</div></li>
+                    <li class="timeline-item"><span class="time">14:30</span><div class="content">マレ地区 自由散策</div></li>
+                    <li class="timeline-item"><span class="time">18:00</span><div class="content">夕食</div></li>
+                    <li class="timeline-item"><span class="time">20:00</span><div class="content">エッフェル塔（シャンパンフラッシュ）</div></li>
+                    <li class="timeline-item"><span class="time">21:00</span><div class="content">ホテル着</div></li>
+                </ul>
+                <ul class="timeline cond-item day3-sainte">
+                    <li class="timeline-item"><span class="time">07:00</span><div class="content">朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item"><span class="time">08:00</span><div class="content">ホテル発</div></li>
+                    <li class="timeline-item"><span class="time">09:00</span><div class="content">ルーブル美術館入場</div></li>
+                    <li class="timeline-item"><span class="time">12:00</span><div class="content">昼食（ENZA & FAMIGLIA）</div></li>
+                    <li class="timeline-item"><span class="time">13:45</span><div class="content">サントシャペル入場</div></li>
+                    <li class="timeline-item"><span class="time">16:00</span><div class="content">ポン・ヌフ橋 散策</div></li>
+                    <li class="timeline-item"><span class="time">18:00</span><div class="content">夕食</div></li>
+                    <li class="timeline-item"><span class="time">20:00</span><div class="content">エッフェル塔（シャンパンフラッシュ）</div></li>
+                    <li class="timeline-item"><span class="time">21:00</span><div class="content">ホテル着</div></li>
+                </ul>
+                <ul class="timeline cond-item day3-tuileries">
+                    <li class="timeline-item"><span class="time">07:00</span><div class="content">朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item"><span class="time">08:00</span><div class="content">ホテル発</div></li>
+                    <li class="timeline-item"><span class="time">09:45</span><div class="content">ルーブル美術館入場</div></li>
+                    <li class="timeline-item"><span class="time">12:30</span><div class="content">昼食（ENZA & FAMIGLIA）</div></li>
+                    <li class="timeline-item"><span class="time">14:00</span><div class="content">チュイルリー公園（X'masマーケット自由散策）</div></li>
+                    <li class="timeline-item"><span class="time">18:00</span><div class="content">夕食</div></li>
+                    <li class="timeline-item"><span class="time">20:00</span><div class="content">エッフェル塔（シャンパンフラッシュ）</div></li>
+                    <li class="timeline-item"><span class="time">21:00</span><div class="content">ホテル着</div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 4日目 -->
+        <div class="day-card" id="day-card-4">
+            <div class="day-header"><span>4日目：12/7 (月)</span><span>選択オプショナル</span></div>
+            <div class="day-body">
+                <div class="need-warn" data-need="day4" style="display:none;">⚠️ 4日目のコースが未選択です。</div>
+                <ul class="timeline cond-item day4-disney">
+                    <li class="timeline-item"><span class="time">07:00</span><div class="content">朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item"><span class="time">09:00</span><div class="content">ホテル発（1号車・2号車）<div class="info-box"><div class="info-title">乗車グループ</div>1号車：女子43名（1組～8組）・浅田先生・看護師・TC小出<br>2号車：女子26名（9組～11組）・男子11名・鈴木先生・堂坂先生・木村先生・TC早川</div></div></li>
+                    <li class="timeline-item"><span class="time">10:00</span><div class="content">パリディズニー到着<div class="info-box">チケット配布後、園内自由行動（2パーク入園可能）。昼食・夕食は各自自由食。</div></div></li>
+                    <li class="timeline-item"><span class="time">19:00</span><div class="content">再集合・バスにて出発</div></li>
+                    <li class="timeline-item"><span class="time">20:00</span><div class="content">ホテル着</div></li>
+                </ul>
+                <ul class="timeline cond-item day4-chambord">
+                    <li class="timeline-item"><span class="time">06:30</span><div class="content">朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item"><span class="time">08:00</span><div class="content">ホテル出発（3号車）<div class="info-box"><div class="info-title">乗車グループ</div>女子16名・男子21名・丸山先生・坂田先生・TC前田</div></div></li>
+                    <li class="timeline-item"><span class="time">途中</span><div class="content">お手洗い休憩（1回：15～20分）</div></li>
+                    <li class="timeline-item"><span class="time">11:30</span><div class="content">シャンボール城到着・レストラン「RHINOCEROS」にて昼食</div></li>
+                    <li class="timeline-item"><span class="time">12:30</span><div class="content">レストラン出発</div></li>
+                    <li class="timeline-item"><span class="time">13:00</span><div class="content">シャンボール城入城</div></li>
+                    <li class="timeline-item"><span class="time">14:30</span><div class="content">シャンボール城出発</div></li>
+                    <li class="timeline-item"><span class="time">途中</span><div class="content">お手洗い休憩（1回：15～20分）</div></li>
+                    <li class="timeline-item"><span class="time">18:30</span><div class="content">ショッピングモール「Westfield Les 4 Temps」にて各自自由夕食</div></li>
+                    <li class="timeline-item"><span class="time">20:30</span><div class="content">再集合・バスへ移動</div></li>
+                    <li class="timeline-item"><span class="time">21:00</span><div class="content">ホテル着</div></li>
+                </ul>
+                <ul class="timeline cond-item day4-seine">
+                    <li class="timeline-item"><span class="time">06:30</span><div class="content">朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item"><span class="time">09:00</span><div class="content">ホテル出発（4号車）<div class="info-box"><div class="info-title">乗車グループ</div>女子15名・男子34名・高橋先生・青木先生・TC菊池</div></div></li>
+                    <li class="timeline-item"><span class="time">10:00</span><div class="content">ノートルダム大聖堂到着</div></li>
+                    <li class="timeline-item"><span class="time">11:00</span><div class="content">ノートルダム大聖堂出発</div></li>
+                    <li class="timeline-item"><span class="time">11:45</span><div class="content">ランチクルーズ「BATEAUX PARISIENS」乗船</div></li>
+                    <li class="timeline-item"><span class="time">12:45</span><div class="content">セーヌ川ランチクルーズ出航</div></li>
+                    <li class="timeline-item"><span class="time">14:45</span><div class="content">セーヌ川クルーズ下船・マレ地区周辺フリータイム</div></li>
+                    <li class="timeline-item"><span class="time">17:30</span><div class="content">再集合・バスへ移動</div></li>
+                    <li class="timeline-item"><span class="time">18:00</span><div class="content">夕食レストラン「NOSTRE (LE)」到着</div></li>
+                    <li class="timeline-item"><span class="time">20:00</span><div class="content">夕食レストラン出発</div></li>
+                    <li class="timeline-item"><span class="time">21:00</span><div class="content">ホテル着</div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5,6日目 -->
+        <div class="day-card" id="day-card-5">
+            <div class="day-header"><span>5日目：12/8 (火)</span><span>自由研修・帰国</span></div>
+            <div class="day-body">
+                <ul class="timeline">
+                    <li class="timeline-item cond-item girls-flight"><span class="time">06:30</span><div class="content">女子：朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item cond-item boys-flight"><span class="time">07:00</span><div class="content">男子：朝食（ホテル2階バンケットルーム）</div></li>
+                    <li class="timeline-item cond-item girls-flight"><span class="time">08:30</span><div class="content">女子：ホテル出発</div></li>
+                    <li class="timeline-item cond-item boys-flight"><span class="time">09:00</span><div class="content">男子：ホテル出発</div></li>
+                    <li class="timeline-item"><span class="time">午前</span><div class="content">市内自由研修（各自昼食）</div></li>
+                    <li class="timeline-item cond-item girls-flight"><span class="time">13:15</span><div class="content">女子（JAL）集合、空港へ</div></li>
+                    <li class="timeline-item cond-item boys-flight"><span class="time">14:15</span><div class="content">男子（ANA）集合、空港へ</div></li>
+                    <li class="timeline-item cond-item girls-flight"><span class="time">17:15</span><div class="content">JAL046便にて羽田へ</div></li>
+                    <li class="timeline-item cond-item boys-flight"><span class="time">18:40</span><div class="content">ANA216便にて羽田へ</div></li>
+                </ul>
+            </div>
+        </div>
+        <div class="day-card" id="day-card-6">
+            <div class="day-header"><span>6日目：12/9 (水)</span><span>羽田到着・解散</span></div>
+            <div class="day-body">
+                <ul class="timeline">
+                    <li class="timeline-item cond-item girls-flight"><span class="time">14:45</span><div class="content">羽田空港到着、解散</div></li>
+                    <li class="timeline-item cond-item boys-flight"><span class="time">16:20</span><div class="content">羽田空港到着、解散</div></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ② 天気・日没ページ -->
+    <div id="page-weather" class="page-content">
+        <div class="day-card card-static">
+            <div class="day-header">☀️ パリの天気・気温（現在）</div>
+            <div class="day-body">
+                <div id="weather-online" style="text-align:center; padding: 10px; background:#f0f9ff; border-radius:6px; font-weight:bold; color:var(--accent-color);">
+                    気象情報を取得中...
+                </div>
+                <div id="weather-offline" style="display:none; text-align:center; padding: 10px; background:#f1f5f9; border-radius:6px; color:#475569; font-size:0.85rem;">
+                    <strong>[オフライン時 平年目安]</strong><br>
+                    12月のパリ：最高 約7℃ / 最低 約3℃<br>
+                    ※しとしと雨が降る日が多いです。
+                </div>
+                <div style="text-align:center;">
+                    <button type="button" id="btn-refresh-weather" class="weather-refresh-btn" onclick="window.refreshWeather()">↻ 天気を更新</button>
+                </div>
+                <div id="weather-refresh-status" class="weather-refresh-status" role="status" aria-live="polite">起動時に取得し、30分ごとに自動更新します。</div>
+                
+                <div class="info-box" style="margin-top:15px; border-left-color:#38bdf8;">
+                    <div class="info-title">🧣 12月パリの服装・防寒アドバイス</div>
+                    <ul style="padding-left:20px; margin:5px 0 0 0; font-size:0.85rem;">
+                        <li><strong>石畳の底冷え対策：</strong> 厚手の靴下、ボア付きインソール、歩きやすい防寒靴が必須。</li>
+                        <li><strong>寒暖差対策：</strong> 室内やバスの中は暖房が効いています。脱ぎ着しやすい前開きのダウンやコート推奨。</li>
+                        <li><strong>雨具：</strong> 急な小雨が多いため、折りたたみ傘を常に携行してください。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card card-static">
+            <div class="day-header" style="background-color:#ea580c;">🌇 滞在中の日出・日没時間</div>
+            <div class="day-body">
+                <div class="sun-alert">
+                    ⚠️ 17:00には真っ暗になります。<br>単独行動は厳禁！暗くなってからのスリ・ひったくりに特に警戒してください。
+                </div>
+                <table class="sun-table">
+                    <thead>
+                        <tr><th>日付</th><th>日の出</th><th>日の入</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>12/4 (金)</td><td>08:29</td><td>16:55</td></tr>
+                        <tr><td>12/5 (土)</td><td>08:31</td><td>16:55</td></tr>
+                        <tr><td>12/6 (日)</td><td>08:32</td><td>16:54</td></tr>
+                        <tr><td>12/7 (月)</td><td>08:33</td><td>16:54</td></tr>
+                        <tr><td>12/8 (火)</td><td>08:34</td><td>16:53</td></tr>
+                        <tr><td>12/9 (水)</td><td>08:36</td><td>16:53</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ③ ガイドページ -->
+    <div id="page-guide" class="page-content">
+        <div class="guide-filters">
+            <button class="guide-filter-btn active" id="btn-filter-all" onclick="window.filterGuide('all')">すべて</button>
+            <button class="guide-filter-btn" id="btn-filter-souvenir" onclick="window.filterGuide('souvenir')">🎁 お土産</button>
+            <button class="guide-filter-btn" id="btn-filter-food" onclick="window.filterGuide('food')">🍔 食事</button>
+            <button class="guide-filter-btn" id="btn-filter-sight" onclick="window.filterGuide('sight')">🏛️ 名所</button>
+            <button class="guide-filter-btn" id="btn-filter-option" onclick="window.filterGuide('option')">🚌 オプション</button>
+            <button class="guide-filter-btn" id="btn-filter-info" onclick="window.filterGuide('info')">💡 実用</button>
+        </div>
+
+        <!-- ▼ お土産 ▼ -->
+        <details class="guide-card" data-category="souvenir">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">モノプリ (Monoprix)</span><span class="guide-price">予算: 約500円〜</span></div>
+                <div class="guide-badges"><span class="badge">📍 市内・ルーブル周辺</span> <span class="badge">[💳 カード推奨]</span> <span class="stars">★★★ コスパ</span></div>
+            </summary>
+            <div class="guide-details">
+                パリの定番スーパーマーケット。エコバッグ（約2.5€〜）やクスミティー、ボンヌママンのお菓子など、手頃なばらまき土産の調達に最適です。
+            </div>
+        </details>
+        
+        <details class="guide-card" data-category="souvenir">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">シティファルマ (薬局)</span><span class="guide-price">予算: 約1,500円〜</span></div>
+                <div class="guide-badges"><span class="badge">📅 5日目 自由行動</span> <span class="badge">[免税OK 💶]</span> <span class="stars">★★☆ 混雑注意</span></div>
+            </summary>
+            <div class="guide-details">
+                サンジェルマン地区にある激安薬局。ラロッシュポゼやニュクス等のフランスコスメが安く買えますが、非常に混雑します。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="souvenir">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ギャラリー・ラファイエット</span><span class="guide-price">予算: 約3,000円〜</span></div>
+                <div class="guide-badges"><span class="badge">📅 3日目①コース</span> <span class="badge">[免税OK 💶]</span> <span class="stars">★★★ 定番</span></div>
+            </summary>
+            <div class="guide-details">
+                オペラ座裏の老舗デパート。ハイブランドからお菓子まで何でも揃います。中央の巨大な丸天井（クーポール）とXmasツリーは必見。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="souvenir">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">高級マカロン店 (ラデュレ等)</span><span class="guide-price">予算: 約2,500円〜</span></div>
+                <div class="guide-badges"><span class="badge">📍 市内・ルーブル周辺</span> <span class="badge">[指差しOK ☝️]</span> <span class="stars">★★★ ご褒美</span></div>
+            </summary>
+            <div class="guide-details">
+                Ladurée や Pierre Hermé のマカロンは箱入り（6個で約20€〜）が人気。賞味期限が短いので帰国直前の購入がおすすめ。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="souvenir">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ラ・メール・プラール＆ゲランドの塩</span><span class="guide-price">予算: 約1,000円〜</span></div>
+                <div class="guide-badges"><span class="badge">📅 2日目① MSM</span> <span class="badge">[定番土産]</span> <span class="stars">★★★ 喜ばれる</span></div>
+            </summary>
+            <div class="guide-details">
+                モンサンミッシェル定番土産。名物オムレツ店のクッキー缶や、良質なゲランドの塩はお土産として非常に人気です。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="souvenir">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ニナス (NINA'S) の紅茶</span><span class="guide-price">予算: 約2,500円〜</span></div>
+                <div class="guide-badges"><span class="badge">📅 2日目② ヴェルサイユ</span> <span class="badge">[香り豊か]</span> <span class="stars">★★★ 可愛い</span></div>
+            </summary>
+            <div class="guide-details">
+                ヴェルサイユ宮殿周辺で買えるマリー・アントワネットティー。リンゴとバラの香りとピンクの缶が可愛く、お土産に大人気です。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="souvenir">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ヴァル・デュロップ (土産)</span><span class="guide-price">予算: 幅広い</span></div>
+                <div class="guide-badges"><span class="badge">📅 2日目②/4日目③</span> <span class="badge">[🚻 トイレ有]</span> <span class="stars">★★★ 大型</span></div>
+            </summary>
+            <div class="guide-details">
+                ディズニー近くの巨大ショッピングモール＆アウトレット。スーパー（Auchan）も入っており、買い出しに便利です。
+            </div>
+        </details>
+
+        <!-- ▼ 食事 ▼ -->
+        <details class="guide-card" data-category="food">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ショッピングモールの夕食</span><span class="guide-price">予算: 約1,500円〜</span></div>
+                <div class="guide-badges"><span class="badge">📅 2日目②/4日目③</span> <span class="badge">[各自食]</span> <span class="stars">★★★ フードコート</span></div>
+            </summary>
+            <div class="guide-details">
+                「ヴァル・デュロップ」などの大型モール内フードコートが利用しやすいです。各自好きなものを注文でき、グループでの食事に最適です。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="food">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ディズニーパーク内の食事</span><span class="guide-price">予算: 約2,500円〜</span></div>
+                <div class="guide-badges"><span class="badge">📅 4日目① ディズニー</span> <span class="badge">[各自食]</span> <span class="stars">★★★ 手頃</span></div>
+            </summary>
+            <div class="guide-details">
+                パーク内の「ピッツェリア・ベラ・ノッテ」や、ディズニー・ヴィレッジ内のダイナーが手頃で利用しやすいです。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="food">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ブリオッシュ・ドーレ (Brioche Dorée)</span><span class="guide-price">予算: 約1,000円〜</span></div>
+                <div class="guide-badges"><span class="badge">📅 5日目 自由行動</span> <span class="badge">[指差しOK ☝️]</span> <span class="stars">★★★ 老舗</span></div>
+            </summary>
+            <div class="guide-details">
+                シャンゼリゼ通りなどにある便利な老舗ベーカリーチェーン。サンドイッチやタルトが手頃な価格で楽しめます。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="food">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ファイブガイズ (Five Guys)</span><span class="guide-price">予算: 約3,000円〜</span></div>
+                <div class="guide-badges"><span class="badge">📅 5日目 自由行動</span> <span class="badge">[💳 カード推奨]</span> <span class="stars">★★★ ボリューム満点</span></div>
+            </summary>
+            <div class="guide-details">
+                シャンゼリゼ通り等にある人気バーガー店。値段は高めですが、トッピング全部乗せ（All the way）が人気。ガッツリ食べたい昼食に。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="food">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">街のブーランジェリー(パン屋)</span><span class="guide-price">予算: 約700円〜</span></div>
+                <div class="guide-badges"><span class="badge">📍 市内各所</span> <span class="badge">[指差しOK ☝️]</span> <span class="stars">★★★ コスパ最強</span></div>
+            </summary>
+            <div class="guide-details">
+                バゲットにハムとバターを挟んだ「ジャンボン・ブール」やクロワッサンが安くて美味しいです。「シルヴプレ」と指差しで買えます。
+            </div>
+        </details>
+        
+        <details class="guide-card" data-category="food">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">マクドナルド (McDo)</span><span class="guide-price">予算: 約1,500円〜</span></div>
+                <div class="guide-badges"><span class="badge">📍 市内各所</span> <span class="badge">[💳 タッチパネル]</span> <span class="stars">★★☆ トイレ利用可</span></div>
+            </summary>
+            <div class="guide-details">
+                フランスでは「マクド」と発音。店内入口の巨大タッチパネル（英語切替可）で注文・カード決済し、レシートの番号を待ちます。
+            </div>
+        </details>
+
+        <!-- ▼ 観光名所 ▼ -->
+        <details class="guide-card" data-category="sight">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ルーブル美術館</span><span class="guide-price">入場見学</span></div>
+                <div class="guide-badges"><span class="badge">📅 3日目 共通</span> <span class="badge">[⚠️ スリ警戒]</span> <span class="stars">★★★ 必見</span></div>
+            </summary>
+            <div class="guide-details">
+                世界最大級の美術館。3大至宝（モナ・リザ、ミロのヴィーナス、サモトラケのニケ）を中心に回ります。館内はスリが多いのでバッグは前に！
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="sight">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">エッフェル塔 (夜)</span><span class="guide-price">外観見学</span></div>
+                <div class="guide-badges"><span class="badge">📅 3日目 共通</span> <span class="badge">[⚠️ 物売り注意]</span> <span class="stars">★★★ 絶景</span></div>
+            </summary>
+            <div class="guide-details">
+                毎時0分から5分間だけキラキラ光る「シャンパンフラッシュ」が名物。足元にいるキーホルダー売りの声掛けは無視してください。
+            </div>
+        </details>
+
+        <!-- ▼ オプショナル ▼ -->
+        <details class="guide-card" data-category="option">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">モンサンミッシェル</span><span class="guide-price">郊外観光</span></div>
+                <div class="guide-badges"><span class="badge">📅 2日目①</span> <span class="badge">[🚻 トイレ有]</span> <span class="stars">★★★ 世界遺産</span></div>
+            </summary>
+            <div class="guide-details">
+                海に浮かぶ修道院。階段や石畳が多いので歩きやすい靴で。名物のフワフワのオムレツや、ラ・メール・プラールのクッキーが有名です。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="option">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ヴェルサイユ宮殿＆モンマルトル</span><span class="guide-price">郊外＆市内観光</span></div>
+                <div class="guide-badges"><span class="badge">📅 2日目②</span> <span class="badge">[広大]</span> <span class="stars">★★★ 豪華絢爛</span></div>
+            </summary>
+            <div class="guide-details">
+                マリー・アントワネットが暮らした豪華な宮殿を見学し、午後は芸術家の街モンマルトルの丘でサクレ・クール寺院などを散策します。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="option">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">ディズニーランド・パリ</span><span class="guide-price">パーク内自由</span></div>
+                <div class="guide-badges"><span class="badge">📅 4日目①</span> <span class="badge">[💳 カード推奨]</span> <span class="stars">★★★ 限定グッズ</span></div>
+            </summary>
+            <div class="guide-details">
+                ピンクのお城（眠れる森の美女）が特徴。パリ限定のカチューシャやレミーのおいしいレストランのアトラクションが人気です。
+            </div>
+        </details>
+
+        <!-- ▼ 実用・知識 ▼ -->
+        <details class="guide-card" data-category="info">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">🚻 パリのトイレ事情</span><span class="guide-price">実用知識</span></div>
+                <div class="guide-badges"><span class="badge">💡 共通知識</span> <span class="badge">[⚠️ 有料多い]</span> <span class="stars">---</span></div>
+            </summary>
+            <div class="guide-details">
+                日本の様にコンビニトイレはありません。デパート、美術館、マクドナルド（レシートに暗証番号印字の場合あり）のトイレを利用しましょう。駅や公衆トイレは有料（約1〜2€）が多いです。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="info">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">💧 水の見分け方 (炭酸)</span><span class="guide-price">実用知識</span></div>
+                <div class="guide-badges"><span class="badge">💡 共通知識</span> <span class="badge">[指差しOK ☝️]</span> <span class="stars">---</span></div>
+            </summary>
+            <div class="guide-details">
+                スーパーで水を買う時、Eau Plate (オ・プラット)が普通の水、Eau Gazeuse (オ・ガズーズ)が炭酸水です。VolvicやEvianを選べば確実です。
+            </div>
+        </details>
+
+        <details class="guide-card" data-category="info">
+            <summary>
+                <div class="guide-summary-header"><span class="guide-title">⚠️ スリ・物売り対策</span><span class="guide-price">実用知識</span></div>
+                <div class="guide-badges"><span class="badge">🚨 重要</span> <span class="badge">[🚨 警戒]</span> <span class="stars">---</span></div>
+            </summary>
+            <div class="guide-details">
+                署名活動を装って近づくスリや、ミサンガを腕に巻き付けてお金を要求する手口があります。<b>「Non! (ノン！)」</b>と強く言って無視して歩き去るのが鉄則です。
+            </div>
+        </details>
+
+        <div class="day-card card-static" style="margin-top:20px;">
+            <div class="day-header">🗣️ 旅行フランス語（タップで拡大）</div>
+            <div class="day-body">
+                <div class="phrase-category-title">■ あいさつ・基本</div>
+                <div class="phrase-list">
+                    <div class="phrase-row" onclick="window.showBigPhrase('Bonjour.', 'ボンジュール', 'こんにちは')">
+                        <div class="phrase-ja">こんにちは</div><div class="phrase-fr">Bonjour.</div><div class="phrase-kana">ボンジュール</div>
+                    </div>
+                    <div class="phrase-row" onclick="window.showBigPhrase('Merci beaucoup.', 'メルシー ボクー', 'ありがとうございます')">
+                        <div class="phrase-ja">ありがとうございます</div><div class="phrase-fr">Merci beaucoup.</div><div class="phrase-kana">メルシー ボクー</div>
+                    </div>
+                    <div class="phrase-row" onclick="window.showBigPhrase('S’il vous plaît.', 'シル ヴ プレ', 'お願いします（指をさして注文するときも）')">
+                        <div class="phrase-ja">お願いします（指をさして注文するときも）</div><div class="phrase-fr">S’il vous plaît.</div><div class="phrase-kana">シル ヴ プレ</div>
+                    </div>
+                </div>
+                
+                <div class="phrase-category-title">■ お買い物・レストラン</div>
+                <div class="phrase-list">
+                    <div class="phrase-row" onclick="window.showBigPhrase('C’est combien ?', 'セ コンビアン？', 'いくらですか？')">
+                        <div class="phrase-ja">いくらですか？</div><div class="phrase-fr">C’est combien ?</div><div class="phrase-kana">セ コンビアン？</div>
+                    </div>
+                    <div class="phrase-row" onclick="window.showBigPhrase('Par carte, s’il vous plaît.', 'パル カルト シル ヴ プレ', 'カード払いでお願いします')">
+                        <div class="phrase-ja">カード払いでお願いします</div><div class="phrase-fr">Par carte, s’il vous plaît.</div><div class="phrase-kana">パル カルト シル ヴ プレ</div>
+                    </div>
+                    <div class="phrase-row" onclick="window.showBigPhrase('L’addition, s’il vous plaît.', 'ラディシオン シル ヴ プレ', 'お会計をお願いします')">
+                        <div class="phrase-ja">お会計をお願いします</div><div class="phrase-fr">L’addition, s’il vous plaît.</div><div class="phrase-kana">ラディシオン シル ヴ プレ</div>
+                    </div>
+                </div>
+                
+                <div class="phrase-category-title">■ 困ったとき</div>
+                <div class="phrase-list">
+                    <div class="phrase-row" onclick="window.showBigPhrase('Où sont les toilettes ?', 'ウ ソン レ トワレ？', 'トイレはどこですか？')">
+                        <div class="phrase-ja">トイレはどこですか？</div><div class="phrase-fr">Où sont les toilettes ?</div><div class="phrase-kana">ウ ソン レ トワレ？</div>
+                    </div>
+                    <div class="phrase-row" onclick="window.showBigPhrase('Aidez-moi, s’il vous plaît.', 'エデ モワ シル ヴ プレ', '助けてください（緊急時）')">
+                        <div class="phrase-ja">助けてください（緊急時）</div><div class="phrase-fr">Aidez-moi, s’il vous plaît.</div><div class="phrase-kana">エデ モワ シル ヴ プレ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ④ メモ・収支帳ページ -->
+    <div id="page-memo" class="page-content">
+        <div class="info-box" style="margin:0 0 12px 0; border-left-color:#ca8a04;">
+            ⚠️ メモ・チェック・収支帳は<strong>このスマホの中だけ</strong>に保存されます。履歴やデータを消すと消えるので注意。
+        </div>
+
+        <div class="day-card card-static">
+            <div class="day-header">💶 お小遣い収支帳</div>
+            <div class="day-body">
+                <div class="calc-summary">
+                    <div>予算(円)<input type="number" id="ex-budget" value="30000" min="0" max="100000000" step="100" oninput="window.calculateExpenses()" style="width:90%; padding:3px; font-size:16px; text-align:center;"></div>
+                    <div>合計支出<span id="total-spent-yen">0 円</span><small id="total-spent-eur" style="color:#64748b; font-size:0.75rem;">(0.00 €)</small></div>
+                    <div>残高(円)<span id="balance-yen">30,000 円</span></div>
+                </div>
+                <div style="font-size:0.8rem; margin-bottom:12px; color:#475569; background:#f1f5f9; padding:8px 10px; border-radius:4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <label for="ex-rate" style="font-weight:bold;">換算レート：1ユーロ ＝</label>
+                        <span><input type="number" id="ex-rate" value="165" min="0.01" max="10000" step="0.01" oninput="window.onRateInput()" style="width:82px; padding:3px; font-size:16px; text-align:center; display:inline;"> 円</span>
+                    </div>
+                    <div id="fx-status" class="fx-status" aria-live="polite">為替レートを確認しています…</div>
+                    <div class="fx-actions">
+                        <button type="button" id="btn-refresh-rate" class="btn-add" onclick="window.refreshExchangeRate()">為替レートを再取得</button>
+                        <button type="button" class="btn-add" onclick="window.useAutomaticRate()" style="background:#64748b;">自動レートに戻す</button>
+                    </div>
+                    <div class="fx-note">Frankfurterの日次参考レートです。カード会社等の実際の決済レート・手数料とは異なる場合があります。手動で変更したレートは自動取得で上書きされません。</div>
+                </div>
+                <form class="expense-form" onsubmit="event.preventDefault(); window.addExpense();">
+                    <input type="text" id="expense-name" placeholder="品名（マカロン等）" maxlength="80" required>
+                    <input type="text" inputmode="decimal" id="expense-amount" placeholder="€ (例: 3.50)" maxlength="12" required>
+                    <button type="submit" class="btn-add">追加</button>
+                </form>
+                <ul class="expense-list" id="expense-list-container"></ul>
+            </div>
+        </div>
+
+        <div class="day-card card-static">
+            <div class="day-header">🧳 荷物チェックリスト</div>
+            <div class="day-body">
+                <form class="checklist-group" onsubmit="event.preventDefault(); window.addLuggageItem();">
+                    <input type="text" id="new-luggage-input" placeholder="持ち物を追加" maxlength="80" required>
+                    <button type="submit" class="btn-add">追加</button>
+                </form>
+                <ul class="todo-list" id="luggage-list-container"></ul>
+            </div>
+        </div>
+
+        <div class="day-card card-static">
+            <div class="day-header">🎁 お土産・To-Doリスト</div>
+            <div class="day-body">
+                <form class="checklist-group" onsubmit="event.preventDefault(); window.addTodoItem();">
+                    <input type="text" id="new-todo-input" placeholder="買うもの・やること" maxlength="80" required>
+                    <button type="submit" class="btn-add">追加</button>
+                </form>
+                <ul class="todo-list" id="todo-list-container"></ul>
+            </div>
+        </div>
+
+        <div class="day-card card-static">
+            <div class="day-header">📝 フリーメモ（自動保存）</div>
+            <div class="day-body">
+                <textarea class="memo-textarea" id="shiori-memo" placeholder="旅行中の気づき、思い出、日記などを自由にメモ..." oninput="window.onMemoInput()"></textarea>
+                <div style="font-size:0.75rem; color:var(--success-color); text-align:right; margin-top:4px; height:18px; font-weight:bold;" id="save-status"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ⑤ 緊急ページ -->
+    <div id="page-emergency" class="page-content">
+        <div class="day-card card-static">
+            <div class="day-header danger-header">🚨 緊急ダイヤル・連絡先</div>
+            <div class="day-body">
+                <div class="emergency-btn-grid">
+                    <a href="tel:112" class="emergency-call-btn" style="grid-column: span 2;">
+                        <span>欧州共通緊急番号（英語可・まずこれ）</span><span class="num">📞 112</span>
+                    </a>
+                    <a href="tel:17" class="emergency-call-btn"><span>フランス警察</span><span class="num">📞 17</span></a>
+                    <a href="tel:15" class="emergency-call-btn"><span>救急車 (SAMU)</span><span class="num">📞 15</span></a>
+                    <a href="tel:18" class="emergency-call-btn" style="grid-column: span 2;"><span>消防 (Pompiers)</span><span class="num">📞 18</span></a>
+                </div>
+                <p style="font-size: 0.78rem; color: #64748b; margin: 0 0 12px 0;">※ データ通信専用のSIMや機内モードだと、17・15・18には発信できないことがあります。112はSIMがなくても繋がりやすいです。まず先生に連絡を。</p>
+
+                <div class="info-box" style="border-left-color: var(--danger-color);">
+                    <div class="info-title">■ 在フランス日本国大使館</div>
+                    <p style="margin:2px 0 4px 0; font-size:0.8rem; color:#64748b;">フランス国内から: <strong>01 48 88 62 00</strong></p>
+                    <a href="tel:+33148886200" style="font-weight:bold; color:var(--danger-color); text-decoration:none;">国際ダイヤル: +33 1 48 88 62 00</a>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-title">■ ホテル：MERCURE LA DEFENSE</div>
+                    <p style="margin:2px 0 4px 0; font-size:0.8rem; color:#64748b;">フランス国内から: <strong>01 47 76 44 43</strong></p>
+                    <a href="tel:+33147764443" style="font-weight:bold; color:var(--primary-color); text-decoration:none;">国際ダイヤル: +33 1 47 76 44 43</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-card card-static">
+            <div class="day-header">⚠️ トラブル発生時の行動マニュアル</div>
+            <div class="day-body">
+                <div class="info-box">
+                    <div class="info-title">👛 スリ・ひったくりに遭った場合</div>
+                    <ol class="step-list">
+                        <li><strong>同行している教員へ即座に報告。</strong></li>
+                        <li>クレカ紛失時は、速やかに日本のカード会社（紛失受付）へ連絡し利用停止。</li>
+                    </ol>
+                </div>
+                <div class="info-box">
+                    <div class="info-title">✈️ パスポートを紛失した場合</div>
+                    <ol class="step-list">
+                        <li>先生・添乗員に即座に報告。</li>
+                        <li>現地の警察で「紛失・盗難届出証明書」の発行を受け、日本大使館へ。</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="teacher-area">
+            <h3 style="margin: 0 0 10px 0; font-size: 0.95rem;">🔒 教員専用：連絡投稿</h3>
+            <form id="login-form" onsubmit="event.preventDefault(); window.loginTeacher();">
+                <div style="margin-bottom: 8px;"><input type="email" id="login-email" placeholder="教員用メール" required></div>
+                <div style="margin-bottom: 10px;"><input type="password" id="login-password" placeholder="パスワード" required></div>
+                <button type="submit" id="btn-login" class="btn-add" style="background-color: var(--primary-color);">ログイン</button>
+            </form>
+            <div id="post-form" class="admin-only">
+                <p style="color: var(--success-color); font-size: 0.85rem; font-weight: bold; margin-top: 0;">ログイン中</p>
+                <div style="margin-bottom: 8px;">
+                    <textarea id="announcement-text" maxlength="500" placeholder="連絡事項を入力して送信（500文字以内）" style="height:75px;"></textarea>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button id="btn-send-announcement" class="btn-add" onclick="window.postAnnouncement()" style="background-color: var(--success-color); flex: 1;">送信</button>
+                    <button class="btn-add" onclick="window.logoutTeacher()" style="background-color: var(--danger-color);">ログアウト</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 指さし拡大用モーダル -->
+    <div id="phrase-modal" class="modal-overlay" onclick="window.closeBigPhrase()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close-btn" onclick="window.closeBigPhrase()">×</button>
+            <div class="modal-fr" id="modal-fr-text">Bonjour.</div>
+            <div class="modal-kana" id="modal-kana-text">ボンジュール</div>
+            <div class="modal-ja" id="modal-ja-text">こんにちは</div>
+        </div>
+    </div>
+
+
+    <!-- 下部ナビゲーションバー（5タブ） -->
+    <nav class="tab-bar">
+        <button class="tab-btn active" id="btn-itinerary" onclick="window.switchTab('itinerary')">
+            <span class="tab-icon">📅</span><span>旅程</span>
+        </button>
+        <button class="tab-btn" id="btn-weather" onclick="window.switchTab('weather')">
+            <span class="tab-icon">☀️</span><span>天気</span>
+        </button>
+        <button class="tab-btn" id="btn-guide" onclick="window.switchTab('guide')">
+            <span class="tab-icon">💡</span><span>ガイド</span>
+        </button>
+        <button class="tab-btn" id="btn-memo" onclick="window.switchTab('memo')">
+            <span class="tab-icon">📝</span><span>メモ</span>
+        </button>
+        <button class="tab-btn" id="btn-emergency" onclick="window.switchTab('emergency')">
+            <span class="tab-icon">🚨</span><span>緊急</span>
+        </button>
+    </nav>
+
+
+    <!-- メインスクリプト：既存の旅程・ガイド・フランス語・緊急情報・教員連絡機能を維持 -->
+    <script type="module">
+        // ▼ 時計の自動更新 ▼
+        function updateClocks() {
+            const now = new Date();
+            const opts = { hour: '2-digit', minute: '2-digit', hour12: false };
+            const tokyoTime = now.toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', ...opts });
+            const parisTime = now.toLocaleTimeString('ja-JP', { timeZone: 'Europe/Paris', ...opts });
+            document.getElementById('time-tokyo').textContent = tokyoTime;
+            document.getElementById('time-paris').textContent = parisTime;
+        }
+        setInterval(updateClocks, 1000);
+        updateClocks();
+
+        // ▼ 天気API (Open-Meteo) 取得・自動更新 ▼
+        let weatherRequest = null;
+        let lastWeatherSuccessAt = 0;
+        const WEATHER_AUTO_REFRESH_MS = 30 * 60 * 1000; // 30分ごと
+        let weatherAutoRefreshTimer = null;
+
+        function formatDeviceDate(ms) {
+            if (!Number.isFinite(ms)) return '日時不明';
+            return new Date(ms).toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+        function setWeatherRefreshStatus(message) {
+            const status = document.getElementById('weather-refresh-status');
+            if (status) status.textContent = message;
+        }
+        async function fetchWeather() {
+            if (!navigator.onLine) {
+                showCachedWeather();
+                setWeatherRefreshStatus('オフラインです。ネットワーク復帰後に自動取得します。');
+                return;
+            }
+            if (weatherRequest) return weatherRequest;
+
+            const refreshButton = document.getElementById('btn-refresh-weather');
+            if (refreshButton) {
+                refreshButton.disabled = true;
+                refreshButton.textContent = '取得中…';
+            }
+            setWeatherRefreshStatus('最新の天気を取得しています…');
+
+            weatherRequest = (async () => {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8000);
+                try {
+                    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=48.8534&longitude=2.3488&current=temperature_2m&timezone=Europe%2FParis', { signal: controller.signal, cache: 'no-store' });
+                    if (!res.ok) throw new Error('Weather API error: ' + res.status);
+                    const data = await res.json();
+                    const temp = data?.current?.temperature_2m;
+                    if (typeof temp !== 'number' || !Number.isFinite(temp)) throw new Error('Invalid weather data');
+                    const observedAt = typeof data?.current?.time === 'string' ? data.current.time : null;
+                    const savedAt = Date.now();
+                    document.getElementById('temp-paris').textContent = `${temp}℃`;
+                    document.getElementById('temp-paris').title = observedAt ? `パリ現地の観測時刻：${observedAt}` : '取得した気温';
+                    const online = document.getElementById('weather-online');
+                    online.textContent = `現在気温：${temp}℃（パリ現地の観測時刻：${observedAt || '取得時刻不明'}）`;
+                    online.style.display = 'block';
+                    document.getElementById('weather-offline').style.display = 'none';
+                    storageSet('paris_shiori_weather', JSON.stringify({ temp, observedAt, time: savedAt }));
+                    lastWeatherSuccessAt = savedAt;
+                    setWeatherRefreshStatus(`最終取得：${formatDeviceDate(savedAt)}／30分ごとに自動更新`);
+                } catch (e) {
+                    console.warn('天気情報を取得できませんでした。保存データを確認します。', e);
+                    showCachedWeather();
+                    setWeatherRefreshStatus('最新情報を取得できませんでした。通信を確認して再度お試しください。');
+                } finally {
+                    clearTimeout(timeoutId);
+                    weatherRequest = null;
+                    if (refreshButton) {
+                        refreshButton.disabled = !navigator.onLine;
+                        refreshButton.textContent = '↻ 天気を更新';
+                    }
+                }
+            })();
+            return weatherRequest;
+        }
+        window.refreshWeather = function() {
+            return fetchWeather();
+        };
+        function setupWeatherAutoRefresh() {
+            if (weatherAutoRefreshTimer) clearInterval(weatherAutoRefreshTimer);
+            weatherAutoRefreshTimer = setInterval(() => {
+                if (navigator.onLine && document.visibilityState === 'visible') fetchWeather();
+            }, WEATHER_AUTO_REFRESH_MS);
+
+            // PWAがバックグラウンドから戻った時、前回取得から30分以上経っていれば更新する。
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && navigator.onLine &&
+                    (!lastWeatherSuccessAt || Date.now() - lastWeatherSuccessAt >= WEATHER_AUTO_REFRESH_MS)) {
+                    fetchWeather();
+                }
+            });
+        }
+        function showCachedWeather() {
+            const cached = safeJsonParse('paris_shiori_weather', null);
+            const valid = cached && typeof cached.temp === 'number' && Number.isFinite(cached.temp) && typeof cached.time === 'number' && Number.isFinite(cached.time);
+            if (valid) {
+                document.getElementById('temp-paris').textContent = `${cached.temp}℃※`;
+                document.getElementById('temp-paris').title = '前回取得した保存済みの気温です。現在の気温ではありません。';
+                const online = document.getElementById('weather-online');
+                online.textContent = `前回取得した気温：${cached.temp}℃（観測時刻：${cached.observedAt || '不明'}／端末保存：${formatDeviceDate(cached.time)}）`;
+                online.style.display = 'block';
+                document.getElementById('weather-offline').style.display = 'none';
+            } else {
+                document.getElementById('temp-paris').textContent = '--℃';
+                document.getElementById('temp-paris').title = '';
+                document.getElementById('weather-online').style.display = 'none';
+                document.getElementById('weather-offline').style.display = 'block';
+            }
+        }
+
+        // ▼ ネットワーク監視 ▼
+        const offlineBanner = document.getElementById('offline-banner');
+        function updateOnlineStatus() {
+            if (offlineBanner) offlineBanner.style.display = navigator.onLine ? 'none' : 'block';
+            document.body.classList.toggle('is-offline', !navigator.onLine);
+            const refreshButton = document.getElementById('btn-refresh-weather');
+            if (refreshButton && !weatherRequest) refreshButton.disabled = !navigator.onLine;
+            if (navigator.onLine) {
+                fetchWeather();
+            } else {
+                showCachedWeather();
+                setWeatherRefreshStatus('オフラインです。ネットワーク復帰後に自動取得します。');
+            }
+        }
+        window.addEventListener('offline', updateOnlineStatus);
+        window.addEventListener('online', updateOnlineStatus);
+        updateOnlineStatus();
+
+        // ▼ localStorage 安全ラッパー（利用不可・容量不足でもアプリを停止させない） ▼
+        function storageGet(key) {
+            try { return window.localStorage.getItem(key); }
+            catch (err) { console.warn('localStorageの読み込みを利用できません:', key, err); return null; }
+        }
+        function storageSet(key, value) {
+            try { window.localStorage.setItem(key, String(value)); return true; }
+            catch (err) { console.warn('localStorageに保存できません:', key, err); return false; }
+        }
+        function safeJsonParse(key, fallback) {
+            try {
+                const item = storageGet(key);
+                return item ? JSON.parse(item) : fallback;
+            } catch (err) { return fallback; }
+        }
+        function safeArrayParse(key, fallback, validator = null) {
+            const v = safeJsonParse(key, fallback);
+            if (!Array.isArray(v)) return fallback;
+            return validator ? v.filter(validator) : v;
+        }
+
+        // ▼ Firebase初期化 ▼
+        let auth = null; let db = null; let firebaseAvailable = false; let firebaseLoading = false;
+        const FIREBASE_SDK_URLS = [
+            'https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js',
+            'https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js',
+            'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js',
+            'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js'
+        ];
+        const loadedScripts = new Set();
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                if (loadedScripts.has(src)) { resolve(); return; }
+                const el = document.createElement('script'); el.src = src; el.async = false; el.crossOrigin = 'anonymous';
+                el.onload = () => { loadedScripts.add(src); resolve(); };
+                el.onerror = () => { el.remove(); reject(new Error('fail: ' + src)); };
+                document.head.appendChild(el);
+            });
+        }
+
+        function bootFirebase() {
+            if (!navigator.onLine || firebaseAvailable || firebaseLoading) return;
+            firebaseLoading = true;
+            FIREBASE_SDK_URLS.reduce((p, src) => p.then(() => loadScript(src)), Promise.resolve())
+                .then(startFirebase)
+                .catch(e => { console.warn('Firebase未ロード:', e); })
+                .finally(() => { firebaseLoading = false; });
+        }
+        window.addEventListener('online', () => { bootFirebase(); });
+
+        function startFirebase() {
+            try {
+                const firebaseConfig = {
+                    apiKey: "AIzaSyDkvTPbvZPK_O1tDtdeI5lgB00-bnaSw9g",
+                    authDomain: "paris-shiori.firebaseapp.com",
+                    projectId: "paris-shiori",
+                    storageBucket: "paris-shiori.firebasestorage.app",
+                    messagingSenderId: "606569911331",
+                    appId: "1:606569911331:web:8c1ae6cf1dfaf2f1790d96"
+                };
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+                // App CheckはAuth・FirestoreなどのFirebaseサービスを使う前に初期化する
+                try {
+                    const appCheck = firebase.appCheck();
+                    appCheck.activate(
+                        new firebase.appCheck.ReCaptchaEnterpriseProvider(
+                            '6Le9XQ8uAAAAACSDzVRV7q6mgQR24PZUUl6grV3l'
+                        ),
+                        true
+                    );
+                    console.info('Firebase App Checkを初期化しました。');
+                } catch (appCheckError) {
+                    // App Checkの初期化に失敗しても、既存のFirebase機能は起動を試みる
+                    console.warn('Firebase App Checkの初期化に失敗しました:', appCheckError);
+                }
+
+                auth = firebase.auth(); db = firebase.firestore();
+                auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(e => console.warn('Auth persistence:', e));
+                db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+                firebaseAvailable = true;
+                attachAuthListener(); attachAnnouncementListener();
+            } catch (e) { firebaseAvailable = false; console.warn('Firebase不可', e); }
+        }
+
+        // ▼ Service Worker ▼
+        const swStatus = document.getElementById('sw-status');
+        function setSwStatus(ok, text) { if (swStatus) { swStatus.textContent = text; swStatus.classList.toggle('ok', ok); } }
+        async function checkOfflineReady() {
+            try {
+                if (typeof caches !== 'undefined' && await caches.match('./index.html')) {
+                    setSwStatus(true, '✅ オフライン準備OK');
+                } else setSwStatus(false, '⏳ オフライン準備中…');
+            } catch (e) { setSwStatus(false, '⚠️ SW不可'); }
+        }
+        function setupServiceWorker() {
+            if (!('serviceWorker' in navigator)) { setSwStatus(false, '⚠️ SW未対応'); return; }
+            const hadController = !!navigator.serviceWorker.controller;
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!hadController || refreshing) return;
+                refreshing = true;
+                window.location.reload();
+            });
+            navigator.serviceWorker.register('./sw.js').then(registration => {
+                registration.update().catch(() => {});
+                return navigator.serviceWorker.ready;
+            }).then(() => checkOfflineReady()).catch(() => setSwStatus(false, '⚠️ SWエラー'));
+        }
+        if (document.readyState === 'complete') setupServiceWorker();
+        else window.addEventListener('load', setupServiceWorker);
+
+        // ▼ UI・タブ操作 ▼
+        window.switchTab = function(tabName) {
+            const tabs = ['itinerary', 'weather', 'guide', 'memo', 'emergency'];
+            tabs.forEach(name => {
+                document.getElementById('btn-' + name)?.classList.remove('active');
+                document.getElementById('page-' + name)?.classList.remove('active');
+            });
+            document.getElementById('btn-' + tabName)?.classList.add('active');
+            document.getElementById('page-' + tabName)?.classList.add('active');
+            if (tabName === 'weather' && navigator.onLine &&
+                (!lastWeatherSuccessAt || Date.now() - lastWeatherSuccessAt >= WEATHER_AUTO_REFRESH_MS)) {
+                fetchWeather();
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        };
+
+        window.switchDay = function(dayNum) {
+            document.querySelectorAll('.day-tab-btn').forEach((btn, idx) => btn.classList.toggle('active', idx + 1 === dayNum));
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById('day-card-' + i)?.classList.toggle('active-day', i === dayNum);
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        };
+
+        window.onCourseChange = function() {
+            const keys = ['gender', 'day2', 'day3', 'day4'];
+            keys.forEach(k => storageSet('paris_shiori_' + k, document.getElementById('select-' + k).value));
+            updateItinerary();
+        };
+
+        function updateItinerary() {
+            const chosen = {
+                gender: document.getElementById('select-gender').value,
+                day2: document.getElementById('select-day2').value,
+                day3: document.getElementById('select-day3').value,
+                day4: document.getElementById('select-day4').value
+            };
+            document.querySelectorAll('.cond-item').forEach(el => el.classList.remove('show', 'show-block'));
+            
+            const missing = [];
+            document.querySelectorAll('[data-need]').forEach(el => {
+                const k = el.dataset.need;
+                el.style.display = chosen[k] ? 'none' : 'block';
+            });
+            if(!chosen.gender) missing.push('性別');
+            if(!chosen.day2) missing.push('2日目');
+            if(!chosen.day3) missing.push('3日目');
+            if(!chosen.day4) missing.push('4日目');
+            
+            const cw = document.getElementById('course-warning');
+            if (cw) {
+                cw.style.display = missing.length ? 'block' : 'none';
+                cw.textContent = missing.length ? '⚠️ 未選択: ' + missing.join('・') : '';
+            }
+
+            if (chosen.gender === 'boys') document.querySelectorAll('.boys-flight').forEach(el => el.classList.add('show'));
+            else if (chosen.gender === 'girls') document.querySelectorAll('.girls-flight').forEach(el => el.classList.add('show'));
+
+            ['msm','versailles','opera','notredame','sainte','tuileries','disney','chambord','seine'].forEach(v => {
+                if(Object.values(chosen).includes(v)) {
+                    document.querySelectorAll(`.day2-${v}, .day3-${v}, .day4-${v}`).forEach(el => el.classList.add('show-block'));
+                }
+            });
+        }
+
+        // ▼ 旅程内の観光地ミニ解説・Googleマップリンク ▼
+        // 添付された元ファイルに記載された具体的な場所だけを対象にし、既存リンクは再利用する。
+        const ITINERARY_PLACES = [
+            { id: 'hotel', match: 'MERCURE LA DEFENSE', title: '宿泊ホテル', description: 'パリ滞在中の宿泊拠点です。集合場所や出発時刻は、当日の先生の案内も確認しましょう。', query: 'Mercure Paris La Défense' },
+            { id: 'mont-saint-michel', match: 'モンサンミッシェル観光', title: 'モンサンミッシェル', description: '海に囲まれた小島に修道院が建つ、フランスを代表する観光地です。中世の街並みや潮の満ち引きが見どころで、坂道と石畳が多いため歩きやすい靴がおすすめです。', query: 'Mont Saint-Michel abbey France' },
+            { id: 'versailles', match: 'ヴェルサイユ宮殿入場', title: 'ヴェルサイユ宮殿', description: 'フランス王ルイ14世が大規模に整えた宮殿です。豪華な「鏡の間」や広大な庭園から、かつての王室の暮らしを感じられます。', query: 'Château de Versailles France' },
+            { id: 'montmartre', match: 'モンマルトルの丘散策', title: 'モンマルトルの丘', description: 'パリ北部の小高い丘に広がる、画家や芸術家ゆかりの地区です。サクレ・クール寺院や、パリ市街を見渡す景色が有名です。', query: 'Montmartre Paris France' },
+            { id: 'louvre', match: 'ルーブル美術館入場', title: 'ルーブル美術館', description: '世界有数の大きな美術館です。モナ・リザ、ミロのヴィーナス、サモトラケのニケなど、歴史に残る作品を鑑賞できます。', query: 'Musée du Louvre Paris' },
+            { id: 'enza', match: 'ENZA & FAMIGLIA', title: '昼食会場（ENZA & FAMIGLIA）', description: '旅程に記載されている3日目の昼食会場です。入店場所や集合方法は、当日の案内に従ってください。', query: 'ENZA & FAMIGLIA Paris' },
+            { id: 'opera-garnier', match: 'オペラ座（外観見学）', title: 'オペラ座（ガルニエ宮）', description: '19世紀に建てられた華やかなオペラ劇場です。彫刻や金色の装飾が美しい建物で、今回は旅程どおり外観を見学します。', query: 'Palais Garnier Paris' },
+            { id: 'galeries-lafayette', match: 'ギャラリーラファイエット自由行動', title: 'ギャラリー・ラファイエット', description: 'パリを代表する老舗デパートです。美しいステンドグラスの丸天井や季節の飾りも見どころで、買い物と建物見学の両方を楽しめます。', query: 'Galeries Lafayette Haussmann Paris' },
+            { id: 'eiffel', match: 'エッフェル塔（シャンパンフラッシュ）', title: 'エッフェル塔', description: 'パリのシンボルとして知られる鉄塔です。夜はライトアップされ、毎時のきらめくイルミネーションも人気です。', query: 'Eiffel Tower Paris' },
+            { id: 'notre-dame', match: 'ノートルダム外観見学', title: 'ノートルダム大聖堂', description: 'セーヌ川の中州シテ島に建つ、ゴシック建築を代表する大聖堂です。正面の彫刻や塔の姿など、歴史ある外観に注目しましょう。', query: 'Cathédrale Notre-Dame de Paris' },
+            { id: 'notre-dame-area', match: 'ノートルダム大聖堂周辺散策', title: 'ノートルダム大聖堂周辺', description: 'シテ島にあるノートルダム大聖堂と、その周辺の歴史的な街並みを歩くエリアです。散策範囲や集合場所は先生の案内を確認してください。', query: 'Cathédrale Notre-Dame de Paris' },
+            { id: 'marais', match: 'マレ地区', title: 'マレ地区', description: '歴史ある建物や細い石畳の通りが残る、おしゃれな街歩きエリアです。小さな店やカフェ、広場などを見つけながら散策できます。', query: 'Le Marais Paris France' },
+            { id: 'sainte-chapelle', match: 'サントシャペル入場', title: 'サント・シャペル', description: 'シテ島にある中世の礼拝堂です。壁一面を彩る大きなステンドグラスが特に有名で、光が差し込む様子は圧巻です。', query: 'Sainte-Chapelle Paris' },
+            { id: 'pont-neuf', match: 'ポン・ヌフ橋 散策', title: 'ポン・ヌフ橋', description: 'セーヌ川に架かるパリ最古の現存する橋です。橋の上から川や周囲の歴史的な建物を眺められます。', query: 'Pont Neuf Paris' },
+            { id: 'tuileries', match: 'チュイルリー公園', title: 'チュイルリー公園', description: 'ルーブル美術館とコンコルド広場の間に広がる庭園です。彫刻や噴水があり、パリ中心部で散策や休憩を楽しめます。', query: 'Jardin des Tuileries Paris' },
+            { id: 'disneyland', match: 'ディズニーランド・パリ', title: 'ディズニーランド・パリ', description: 'パリ郊外にあるディズニーのテーマパークです。眠れる森の美女のお城をはじめ、アトラクションやパレード、限定グッズが楽しめます。', query: 'Disneyland Paris Marne-la-Vallée' },
+            { id: 'fontainebleau', match: 'ファンテーヌブロー城入場', title: 'フォンテーヌブロー宮殿', description: 'フランス王たちが長く暮らした歴史ある宮殿です。豪華な室内装飾や庭園が見どころで、近くには広い森もあります。', query: 'Château de Fontainebleau France' },
+            { id: 'barbizon', match: 'バルビゾン村散策', title: 'バルビゾン村', description: '森の近くにある小さな村で、19世紀に風景画家たちが集まったことで知られています。落ち着いた村並みを歩いてみましょう。', query: 'Barbizon village France' },
+            { id: 'chartres', match: 'シャルトル大聖堂観光', title: 'シャルトル大聖堂', description: '青いステンドグラスと高い塔で知られる大聖堂です。中世から受け継がれる建築や光の表現に注目してください。', query: 'Cathédrale Notre-Dame de Chartres France' },
+            { id: 'chambord', match: 'シャンボール城見学', title: 'シャンボール城', description: 'ロワール渓谷に建つ壮大なルネサンス様式の城です。二重らせん階段や多くの塔が特徴的な、フランスを代表する城の一つです。', query: 'Château de Chambord France' },
+            { id: 'seine-cruise', match: 'セーヌ川ランチクルーズ', title: 'セーヌ川ランチクルーズ', description: 'セーヌ川からパリの街並みや名所を眺めながら食事を楽しむクルーズです。乗船場所は運航会社によって異なるため、当日の案内で桟橋を確認してください。', query: 'Seine River lunch cruise Paris' }
+        ];
+        function addItineraryPlaceInfo() {
+            const items = document.querySelectorAll('#page-itinerary .timeline-item');
+            items.forEach(item => {
+                const content = item.querySelector('.content');
+                if (!content || content.querySelector('.place-info')) return;
+                const lineText = content.textContent || '';
+                const place = ITINERARY_PLACES.find(p => lineText.includes(p.match));
+                if (!place) return;
+
+                const existingMap = content.querySelector('a.map-link');
+                const oldMapBox = existingMap?.closest('.info-box');
+                const info = document.createElement('div');
+                info.className = 'info-box place-info';
+                info.dataset.placeId = place.id;
+                const description = document.createElement('div');
+                description.className = 'place-description';
+                description.textContent = place.description;
+                info.appendChild(description);
+
+                const map = existingMap || document.createElement('a');
+                map.className = 'map-link';
+                if (!existingMap) map.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.query)}`;
+                map.textContent = 'Googleマップで場所を確認';
+                map.target = '_blank';
+                map.rel = 'noopener noreferrer';
+                map.setAttribute('aria-label', `${place.title}をGoogleマップで開く`);
+                info.appendChild(map);
+                if (oldMapBox && oldMapBox !== info && oldMapBox.querySelectorAll('a.map-link').length === 1 && oldMapBox.children.length === 1) oldMapBox.remove();
+                content.appendChild(info);
+            });
+        }
+
+        // ▼ ガイドのフィルタリング ▼
+        window.filterGuide = function(cat) {
+            document.querySelectorAll('.guide-filter-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-filter-' + cat)?.classList.add('active');
+            
+            document.querySelectorAll('.guide-card').forEach(card => {
+                if (cat === 'all' || card.dataset.category === cat) card.style.display = 'block';
+                else card.style.display = 'none';
+            });
+        };
+
+        // ▼ メモ・チェックリスト ▼
+        let luggageList = []; let todoList = [];
+        const defaultLuggage = ['パスポート','海外旅行保険証','クレジットカード / 現金(ユーロ)','スマホ充電器・バッテリー','変換プラグ(Cタイプ等)','防寒着'];
+
+        function renderChecklist(listData, containerId, storageKey) {
+            const container = document.getElementById(containerId); if (!container) return;
+            container.innerHTML = '';
+            listData.forEach((item, index) => {
+                const li = document.createElement('li'); li.className = `todo-item ${item.checked ? 'checked' : ''}`;
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = !!item.checked;
+                checkbox.onchange = () => {
+                    item.checked = checkbox.checked; li.classList.toggle('checked', item.checked);
+                    storageSet(storageKey, JSON.stringify(listData));
+                };
+                const span = document.createElement('span'); span.textContent = item.text;
+                label.appendChild(checkbox); label.appendChild(span);
+                const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'item-del-btn'; delBtn.textContent = '×';
+                delBtn.setAttribute('aria-label', `${item.text}を削除`);
+                delBtn.onclick = () => { listData.splice(index, 1); renderChecklist(listData, containerId, storageKey); };
+                li.appendChild(label); li.appendChild(delBtn); container.appendChild(li);
+            });
+            storageSet(storageKey, JSON.stringify(listData));
+        }
+
+        function addChecklistItem(inputId, listData, containerId, storageKey, label) {
+            const input = document.getElementById(inputId);
+            const text = input?.value.trim() || '';
+            if (!text) return;
+            if (text.length > 80) { alert('入力は80文字以内にしてください。'); return; }
+            if (listData.length >= 100) { alert(`${label}は100件まで登録できます。`); return; }
+            listData.push({ text, checked: false });
+            input.value = '';
+            renderChecklist(listData, containerId, storageKey);
+        }
+        window.addLuggageItem = function() {
+            addChecklistItem('new-luggage-input', luggageList, 'luggage-list-container', 'paris_shiori_luggage', '持ち物');
+        };
+        window.addTodoItem = function() {
+            addChecklistItem('new-todo-input', todoList, 'todo-list-container', 'paris_shiori_todos', 'To-Do');
+        };
+
+        let memoDebounceTimer = null; let memoStatusTimer = null;
+        function saveMemoImmediately() {
+            clearTimeout(memoDebounceTimer);
+            const memoEl = document.getElementById('shiori-memo'); if (!memoEl) return;
+            const saved = storageSet('paris_shiori_memo', memoEl.value);
+            const statusDiv = document.getElementById('save-status');
+            if (statusDiv) {
+                statusDiv.innerText = saved ? '✓ 保存完了' : '⚠ この環境では保存できません'; clearTimeout(memoStatusTimer);
+                memoStatusTimer = setTimeout(() => { statusDiv.innerText = ""; }, 2000);
+            }
+        }
+        window.onMemoInput = function() { clearTimeout(memoDebounceTimer); memoDebounceTimer = setTimeout(saveMemoImmediately, 600); };
+        document.getElementById('shiori-memo')?.addEventListener('blur', saveMemoImmediately);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveMemoImmediately(); });
+
+        document.addEventListener('focusin', e => { if (e.target.matches('textarea, input:not([type="checkbox"])')) document.body.classList.add('kb-open'); });
+        document.addEventListener('focusout', () => { setTimeout(() => { if (!document.activeElement.matches('textarea, input:not([type="checkbox"])')) document.body.classList.remove('kb-open'); }, 100); });
+
+        // ▼ 収支帳・EUR/JPY為替レート ▼
+        let expenses = [];
+        let rateManual = false;
+        let fxCache = null;
+        let exchangeRateRequest = null;
+        const FX_CACHE_KEY = 'paris_shiori_fx_cache';
+        const FX_SOURCE_KEY = 'paris_shiori_rate_source';
+
+        function isValidRate(value) {
+            return typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 10000;
+        }
+        function loadFxCache() {
+            const cached = safeJsonParse(FX_CACHE_KEY, null);
+            if (cached && isValidRate(cached.rate) && typeof cached.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(cached.date)) return cached;
+            return null;
+        }
+        function setFxStatus(message) {
+            const status = document.getElementById('fx-status');
+            if (status) status.textContent = message;
+        }
+        function useCachedFxRate() {
+            if (!fxCache || !isValidRate(fxCache.rate)) return false;
+            if (!rateManual) {
+                document.getElementById('ex-rate').value = fxCache.rate.toFixed(2);
+                storageSet('paris_shiori_rate', fxCache.rate.toFixed(2));
+                storageSet(FX_SOURCE_KEY, 'auto');
+            }
+            const suffix = rateManual ? '／手動設定を維持中' : '／自動反映';
+            setFxStatus(`保存済み参考レート：${fxCache.rate.toFixed(2)}円（API公表日：${fxCache.date}／端末取得：${formatDeviceDate(fxCache.fetchedAt)}）${suffix}`);
+            window.calculateExpenses();
+            return true;
+        }
+        async function fetchExchangeRate() {
+            if (exchangeRateRequest) return exchangeRateRequest;
+            if (!navigator.onLine) {
+                if (!useCachedFxRate()) setFxStatus(rateManual ? 'オフラインです。入力済みの手動レートを使用中です。' : 'オフラインです。保存済みレートがないため、レートを手入力してください。');
+                return;
+            }
+            const refreshButton = document.getElementById('btn-refresh-rate');
+            if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = '取得中…'; }
+            exchangeRateRequest = (async () => {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8000);
+                try {
+                    const response = await fetch('https://api.frankfurter.dev/v2/rate/eur/jpy', { signal: controller.signal, cache: 'no-store' });
+                    if (!response.ok) throw new Error(`Frankfurter API error: ${response.status}`);
+                    const data = await response.json();
+                    const rate = Number(data?.rate);
+                    const date = data?.date;
+                    if (!isValidRate(rate) || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || data?.base !== 'EUR' || data?.quote !== 'JPY') {
+                        throw new Error('為替レートの形式が正しくありません。');
+                    }
+                    fxCache = { rate, date, fetchedAt: Date.now() };
+                    storageSet(FX_CACHE_KEY, JSON.stringify(fxCache));
+                    if (!rateManual) {
+                        document.getElementById('ex-rate').value = rate.toFixed(2);
+                        storageSet('paris_shiori_rate', rate.toFixed(2));
+                        storageSet(FX_SOURCE_KEY, 'auto');
+                    }
+                    setFxStatus(`最新参考レート：${rate.toFixed(2)}円（API公表日：${date}／端末取得：${formatDeviceDate(fxCache.fetchedAt)}）${rateManual ? '／手動設定を維持中（自動上書きなし）' : '／自動反映済み'}`);
+                    window.calculateExpenses();
+                } catch (error) {
+                    console.warn('為替レートを取得できませんでした。', error);
+                    if (!fxCache) fxCache = loadFxCache();
+                    if (fxCache) {
+                        if (!rateManual) {
+                            document.getElementById('ex-rate').value = fxCache.rate.toFixed(2);
+                            storageSet('paris_shiori_rate', fxCache.rate.toFixed(2));
+                            storageSet(FX_SOURCE_KEY, 'auto');
+                        }
+                        setFxStatus(`通信失敗のため保存済み参考レートを使用中：${fxCache.rate.toFixed(2)}円（API公表日：${fxCache.date}／端末取得：${formatDeviceDate(fxCache.fetchedAt)}）${rateManual ? '／手動設定を維持中' : ''}`);
+                        window.calculateExpenses();
+                    } else {
+                        setFxStatus(rateManual ? '最新レートを取得できませんでした。手動設定のレートを使用中です。' : '最新レートを取得できませんでした。レートを手入力するか、通信回復後に再取得してください。');
+                    }
+                } finally {
+                    clearTimeout(timeoutId);
+                    exchangeRateRequest = null;
+                    if (refreshButton) { refreshButton.disabled = false; refreshButton.textContent = '為替レートを再取得'; }
+                }
+            })();
+            return exchangeRateRequest;
+        }
+        window.onRateInput = function() {
+            rateManual = true;
+            storageSet(FX_SOURCE_KEY, 'manual');
+            const value = Number(document.getElementById('ex-rate').value);
+            if (isValidRate(value)) storageSet('paris_shiori_rate', value.toFixed(2));
+            setFxStatus(isValidRate(value) ? '手動設定中：このレートは自動取得で上書きされません。' : '有効なレート（0より大きく10,000以下）を入力してください。');
+            window.calculateExpenses();
+        };
+        window.refreshExchangeRate = function() { fetchExchangeRate(); };
+        window.useAutomaticRate = function() {
+            rateManual = false;
+            storageSet(FX_SOURCE_KEY, 'auto');
+            if (fxCache && isValidRate(fxCache.rate)) {
+                document.getElementById('ex-rate').value = fxCache.rate.toFixed(2);
+                storageSet('paris_shiori_rate', fxCache.rate.toFixed(2));
+                setFxStatus(`保存済み参考レートに戻しました：${fxCache.rate.toFixed(2)}円（API公表日：${fxCache.date}）。最新値を確認します。`);
+                window.calculateExpenses();
+            } else {
+                document.getElementById('ex-rate').value = '';
+                window.calculateExpenses();
+            }
+            fetchExchangeRate();
+        };
+
+        function initializeExchangeRate() {
+            fxCache = loadFxCache();
+            const savedRateText = storageGet('paris_shiori_rate');
+            const savedSource = storageGet(FX_SOURCE_KEY);
+            const savedRate = savedRateText === null ? NaN : Number(savedRateText);
+            // 旧版の初期値165円は自動取得へ移行し、それ以外の保存値は手動設定の可能性を尊重して保護する。
+            const legacyDefaultRate = savedSource === null && isValidRate(savedRate) && Math.abs(savedRate - 165) < 0.0001;
+            rateManual = savedSource === 'manual' || (savedSource === null && isValidRate(savedRate) && !legacyDefaultRate);
+            if (isValidRate(savedRate) && (rateManual || savedSource === 'auto')) document.getElementById('ex-rate').value = savedRate.toFixed(2);
+            else if (!rateManual && fxCache) document.getElementById('ex-rate').value = fxCache.rate.toFixed(2);
+            else if (!rateManual) document.getElementById('ex-rate').value = '';
+            storageSet(FX_SOURCE_KEY, rateManual ? 'manual' : 'auto');
+            if (rateManual) setFxStatus('保存済みの手動レートを維持しています。最新の参考レートは再取得ボタンで確認できます。');
+            else if (fxCache) useCachedFxRate();
+            fetchExchangeRate();
+        }
+
+        window.calculateExpenses = function() {
+            const budgetText = document.getElementById('ex-budget').value.trim();
+            const budgetRaw = budgetText === '' ? NaN : Number(budgetText);
+            const budgetValid = Number.isFinite(budgetRaw) && budgetRaw >= 0 && budgetRaw <= 100000000;
+            const budget = budgetValid ? budgetRaw : null;
+            const rateRaw = Number(document.getElementById('ex-rate').value);
+            const rate = isValidRate(rateRaw) ? rateRaw : null;
+            const totalCents = expenses.reduce((sum, item) => sum + Math.round(Number(item.eur || 0) * 100), 0);
+            const totalEur = totalCents / 100;
+            const totalYen = rate === null ? null : Math.round(totalEur * rate);
+            const balanceYen = totalYen === null || budget === null ? null : budget - totalYen;
+
+            document.getElementById('total-spent-eur').innerText = `(${totalEur.toFixed(2)} €)`;
+            document.getElementById('total-spent-yen').innerText = totalYen === null ? '-- 円' : `${totalYen.toLocaleString()} 円`;
+            const balanceEl = document.getElementById('balance-yen');
+            balanceEl.innerText = balanceYen === null ? '-- 円' : `${balanceYen.toLocaleString()} 円`;
+            balanceEl.classList.toggle('minus', balanceYen !== null && balanceYen < 0);
+
+            const listContainer = document.getElementById('expense-list-container');
+            listContainer.innerHTML = '';
+            expenses.forEach((item, index) => {
+                const li = document.createElement('li'); li.className = 'expense-item';
+                const leftDiv = document.createElement('div');
+                const strong = document.createElement('strong'); strong.textContent = item.name;
+                const dateDiv = document.createElement('div'); dateDiv.style.cssText = 'font-size:0.75rem; color:#64748b;'; dateDiv.textContent = item.date;
+                leftDiv.appendChild(strong); leftDiv.appendChild(dateDiv);
+
+                const rightDiv = document.createElement('div');
+                const span = document.createElement('span');
+                span.textContent = `${Number(item.eur).toFixed(2)} €${rate === null ? '' : ` (約 ${Math.round(item.eur * rate).toLocaleString()}円)`}`;
+                const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'expense-del-btn'; delBtn.textContent = '消去'; delBtn.style.marginLeft = '8px';
+                delBtn.setAttribute('aria-label', `${item.name}の支出を削除`);
+                delBtn.onclick = () => { expenses.splice(index, 1); window.calculateExpenses(); };
+                rightDiv.appendChild(span); rightDiv.appendChild(delBtn);
+                li.appendChild(leftDiv); li.appendChild(rightDiv); listContainer.appendChild(li);
+            });
+            storageSet('paris_shiori_expenses_list', JSON.stringify(expenses));
+            if (budgetValid) storageSet('paris_shiori_budget', budget);
+            if (rate !== null) storageSet('paris_shiori_rate', rate.toFixed(2));
+        };
+
+        window.addExpense = function() {
+            const nameInput = document.getElementById('expense-name');
+            const amountInput = document.getElementById('expense-amount');
+            const name = nameInput.value.trim();
+            const rawAmount = amountInput.value.trim().replace(',', '.');
+            const eur = /^\d+(?:\.\d{1,2})?$/.test(rawAmount) ? Number(rawAmount) : NaN;
+            if (!name || name.length > 80) { alert('品名は1〜80文字で入力してください。'); return; }
+            if (!Number.isFinite(eur) || eur <= 0 || eur > 100000) { alert('金額は0より大きい数値（小数点以下2桁まで、最大100,000€）で入力してください。'); return; }
+            if (expenses.length >= 500) { alert('支出は500件まで登録できます。'); return; }
+            const now = new Date();
+            expenses.unshift({ name, eur, date: `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}` });
+            nameInput.value = ''; amountInput.value = ''; window.calculateExpenses();
+        };
+
+        // ▼ モーダル ▼
+        window.showBigPhrase = function(fr, kana, ja) {
+            document.getElementById('modal-fr-text').innerText = fr;
+            document.getElementById('modal-kana-text').innerText = kana;
+            document.getElementById('modal-ja-text').innerText = ja;
+            document.getElementById('phrase-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeBigPhrase = function() {
+            document.getElementById('phrase-modal').classList.remove('active');
+            document.body.style.overflow = '';
+        };
+
+        // ▼ Firebase教員連絡機能 ▼
+        const TEACHER_UIDS = new Set([
+            'uBVCDyy25cauCMup4O3r8r9jDU23',
+            'ZhlBjBurMqg2DX4FmR4EmaakGyt1'
+        ]);
+        function attachAuthListener() {
+            auth.onAuthStateChanged(user => {
+                const authorized = !!user && TEACHER_UIDS.has(user.uid);
+                document.getElementById('login-form').style.display = authorized ? 'none' : 'block';
+                document.getElementById('post-form').classList.toggle('show-block', authorized);
+                if (user && !authorized) auth.signOut().catch(e => console.warn('Unauthorized sign-out:', e));
+            });
+        }
+        window.loginTeacher = function() {
+            if (!auth) return alert('Firebaseに接続できません。通信状態を確認してください。');
+            const emailInput = document.getElementById('login-email');
+            const passwordInput = document.getElementById('login-password');
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            if (!email || !password || email.length > 254 || password.length > 256) return alert('メールアドレスとパスワードを確認してください。');
+            const btn = document.getElementById('btn-login');
+            if (btn.disabled) return;
+            btn.disabled = true;
+            auth.signInWithEmailAndPassword(email, password)
+                .then(credential => {
+                    if (!credential.user || !TEACHER_UIDS.has(credential.user.uid)) {
+                        return auth.signOut().then(() => { throw new Error('このアカウントには教員権限がありません。'); });
+                    }
+                    alert('ログインしました。'); emailInput.value = ''; passwordInput.value = '';
+                })
+                .catch(err => alert('失敗: ' + err.message)).finally(() => { btn.disabled = false; });
+        };
+        window.logoutTeacher = function() { if (auth) auth.signOut(); };
+        window.postAnnouncement = function() {
+            const currentUser = auth?.currentUser;
+            if (!db || !currentUser) return alert('教員アカウントでログインし、通信できる状態で投稿してください。');
+            if (!TEACHER_UIDS.has(currentUser.uid)) {
+                auth.signOut().catch(err => console.warn('Unauthorized sign-out:', err));
+                return alert('このアカウントには投稿権限がありません。');
+            }
+            const textInput = document.getElementById('announcement-text');
+            const text = textInput.value.trim();
+            if (!text) return alert('連絡事項を入力してください。');
+            if (text.length > 500) return alert('連絡事項は500文字以内で入力してください。');
+            const btn = document.getElementById('btn-send-announcement');
+            if (btn.disabled) return;
+            btn.disabled = true; btn.innerText = '処理中...';
+            db.collection('announcements').add({ text, createdAt: firebase.firestore.FieldValue.serverTimestamp() })
+                .then(() => { textInput.value = ''; alert('送信完了。'); })
+                .catch(err => alert('エラー: ' + err.message))
+                .finally(() => { btn.disabled = false; btn.innerText = '送信'; });
+        };
+
+        /* ========================================================
+         * 修正箇所: 連絡事項レンダリング時の XSS 脆弱性を解消
+         * innerHTML を使わず、document.createElement と textContent を使用
+         * ======================================================== */
+        let isInitialLoad = true; let toastTimeoutId = null; const ANN_CACHE = 'paris_shiori_announcements';
+        function formatTime(ms) { const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+        
+        function renderAnnouncements(items, noteText) {
+            const c = document.getElementById('announcement-list'); 
+            if(!c) return;
+            
+            c.innerHTML = ''; // リセット用としては安全
+            
+            if(!items.length) {
+                const p = document.createElement('p');
+                p.style.cssText = 'font-size:0.85rem;margin:0;';
+                p.textContent = 'まだ連絡はありません。';
+                c.appendChild(p);
+            }
+            
+            items.forEach(item => {
+                const d = document.createElement('div');
+                d.className = 'announcement-item';
+                
+                const meta = document.createElement('div');
+                meta.style.cssText = 'font-size:0.75rem;color:#854d0e;font-weight:bold;margin-bottom:2px;';
+                meta.textContent = `⏱️ ${formatTime(item.ms)} 投稿`;
+                
+                const content = document.createElement('div');
+                content.style.cssText = 'font-size:0.88rem;white-space:pre-wrap;';
+                // textContentを使用することでタグエスケープされ、スクリプト実行を防ぐ
+                content.textContent = item.text || '';
+                
+                d.appendChild(meta);
+                d.appendChild(content);
+                c.appendChild(d);
+            });
+            
+            if(noteText) {
+                const n = document.createElement('div'); 
+                n.style.cssText = 'font-size:0.72rem;color:#92400e;margin-top:6px;'; 
+                n.textContent = noteText; 
+                c.appendChild(n);
+            }
+        }
+        /* ======================================================== */
+
+        function attachAnnouncementListener() {
+            db.collection('announcements').orderBy('createdAt', 'desc').limit(5).onSnapshot(snap => {
+                const items = []; snap.forEach(doc => items.push({ text: doc.data().text||'', ms: doc.data().createdAt?doc.data().createdAt.toMillis():Date.now() }));
+                renderAnnouncements(items, snap.metadata.fromCache ? '（オフラインキャッシュ）' : '');
+                if(!snap.metadata.fromCache) storageSet(ANN_CACHE, JSON.stringify({ savedAt: Date.now(), items: items }));
+                if(!isInitialLoad && !snap.metadata.fromCache) {
+                    snap.docChanges().forEach(change => {
+                        if (change.type === 'added') {
+                            const d = change.doc.data();
+                            if(Math.abs(Date.now() - (d.createdAt?d.createdAt.toMillis():Date.now())) < 300000) {
+                                document.getElementById('toast-text').textContent = d.text||'';
+                                const t = document.getElementById('new-msg-toast'); t.classList.add('show');
+                                clearTimeout(toastTimeoutId); toastTimeoutId = setTimeout(() => t.classList.remove('show'), 5000);
+                            }
+                        }
+                    });
+                }
+                isInitialLoad = false;
+            }, err => {
+                const cached = safeJsonParse(ANN_CACHE, null);
+                if(cached) renderAnnouncements(cached.items, `最終受信: ${formatTime(cached.savedAt)}`);
+            });
+        }
+
+        // ▼ 初期化 ▼
+        function initApp() {
+            const cachedAnn = safeJsonParse(ANN_CACHE, null);
+            if(cachedAnn && Array.isArray(cachedAnn.items) && typeof cachedAnn.savedAt === 'number') {
+                const safeItems = cachedAnn.items.filter(item => item && typeof item.text === 'string' && typeof item.ms === 'number' && Number.isFinite(item.ms));
+                renderAnnouncements(safeItems, `最終受信: ${formatTime(cachedAnn.savedAt)}`);
+            }
+
+            const courseOptions = {
+                gender: ['boys', 'girls'], day2: ['msm', 'versailles'],
+                day3: ['opera', 'notredame', 'sainte', 'tuileries'],
+                day4: ['disney', 'chambord', 'seine']
+            };
+            Object.entries(courseOptions).forEach(([key, allowed]) => {
+                const value = storageGet('paris_shiori_' + key);
+                if (allowed.includes(value)) document.getElementById('select-' + key).value = value;
+            });
+
+            luggageList = safeArrayParse('paris_shiori_luggage', defaultLuggage.map(t => ({ text: t, checked: false })), item => item && typeof item.text === 'string' && item.text.trim().length > 0 && item.text.length <= 80 && typeof item.checked === 'boolean').slice(0, 100);
+            renderChecklist(luggageList, 'luggage-list-container', 'paris_shiori_luggage');
+            todoList = safeArrayParse('paris_shiori_todos', [], item => item && typeof item.text === 'string' && item.text.trim().length > 0 && item.text.length <= 80 && typeof item.checked === 'boolean').slice(0, 100);
+            renderChecklist(todoList, 'todo-list-container', 'paris_shiori_todos');
+
+            const savedMemo = storageGet('paris_shiori_memo'); if(savedMemo) document.getElementById('shiori-memo').value = savedMemo;
+            
+            const savedBudget = storageGet('paris_shiori_budget'); if(savedBudget!==null) document.getElementById('ex-budget').value = savedBudget;
+            const savedRate = storageGet('paris_shiori_rate'); if(savedRate) document.getElementById('ex-rate').value = savedRate;
+            expenses = safeArrayParse('paris_shiori_expenses_list', [], item => item && typeof item.name === 'string' && item.name.length <= 80 && typeof item.eur === 'number' && Number.isFinite(item.eur) && item.eur > 0 && item.eur <= 100000 && typeof item.date === 'string').slice(0, 500);
+
+            initializeExchangeRate();
+            window.calculateExpenses();
+            updateItinerary();
+            addItineraryPlaceInfo();
+            fetchWeather();
+            setupWeatherAutoRefresh();
+            bootFirebase();
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+        else initApp();
+    </script>
+</body>
+</html>
