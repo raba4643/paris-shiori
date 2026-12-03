@@ -1,6 +1,6 @@
 
 // パリ修学旅行しおり専用キャッシュ。更新時は必ずバージョンを上げる。
-const CACHE_NAME = 'paris-shiori-v6';
+const CACHE_NAME = 'paris-shiori-v7';
 const CACHE_PREFIX = 'paris-shiori-';
 const NAVIGATION_TIMEOUT_MS = 3000;
 const ASSET_TIMEOUT_MS = 5000;
